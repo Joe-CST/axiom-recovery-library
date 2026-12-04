@@ -24,7 +24,9 @@ STATE_DIR = Path("/var/lib/prepper-library")
 PROGRESS = STATE_DIR / "content-progress.json"
 RESULT = STATE_DIR / "kiwix-result.json"
 USER_AGENT = "Mozilla/5.0 (compatible; AxiomRecoveryLibrary/1.7)"
-RESERVE_GIB = int(os.environ.get("PREPPER_RESERVE_GIB", "80"))
+RESERVE_FILE = Path("/etc/prepper-library/reserve-gib")
+RESERVE_GIB = int(os.environ.get("PREPPER_RESERVE_GIB") or
+                  (RESERVE_FILE.read_text().strip() if RESERVE_FILE.is_file() else "80"))
 PROFILES = {"core", "sd256", "sd512", "full"}
 PROFILE_EXCLUSIONS = {
     "sd256": {"wiktionary", "wikiversity", "survivor-library", "khan-academy", "gutenberg"},
@@ -157,6 +159,8 @@ def require_space(target: Path, size: int | None) -> None:
     free = shutil.disk_usage(DESTINATION).free
     reserve = RESERVE_GIB * 1024**3
     partial = target.stat().st_size if target.exists() else 0
+    if RESERVE_GIB <= 10 and size is None:
+        raise RuntimeError("Cannot confirm archive size within the protected free-space reserve")
     remaining = max(0, size - partial) if size is not None else 8 * 1024**3
     if free - remaining < reserve:
         raise RuntimeError(

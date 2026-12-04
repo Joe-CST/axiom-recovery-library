@@ -2,7 +2,7 @@
 # these are envelopes, not promises about third-party archive sizes.
 [storage]
 minimum_device_gib = 900
-reserve_free_gib = 80
+reserve_free_gib = 10
 
 [budgets_gib]
 offline_library = 600

@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 
 ai=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+source "$ai/image/appliance.env"
 export DEBIAN_FRONTEND=noninteractive
 # The image ships the Axiom base installer and its shared APT helper.
 source "$ai/../scripts/prepper-apt.sh"
@@ -47,7 +48,8 @@ jq '.server.host = "127.0.0.1"' "$vendor_config" >"$vendor_config.tmp"
 install -m 0644 "$vendor_config.tmp" "$vendor_config"
 rm -f "$vendor_config.tmp"
 
-install -m 0644 "$ai/image/config.env" /etc/aifeow/config.env
+install -m 0644 "$ai/image/appliance.env" /etc/aifeow/config.env
+printf '%s\n' "$AIFEOW_RESERVE_GIB" >/etc/prepper-library/reserve-gib
 install -m 0644 "$ai/systemd/aifeow-index.timer" "$ai/image/units/"* /etc/systemd/system/
 install -m 0755 "$ai/image/model-setup.sh" /usr/local/sbin/aifeow-model-setup
 install -m 0755 "$ai/image/build-routing.sh" /usr/local/sbin/aifeow-build-routing

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0-alpha.3
+
+- Added offline landmark lookup shared by chat and the map and named routes with follow-up preferences.
+- Improved retrieval from searchable Kiwix archives and local manuals for conversational questions.
+- Reduced the AI Edition download reserve to 10 GiB.
+- Fixed a missing AI configuration file that stopped the alpha.2 installer after base setup.
+- Delegated the AI image’s account setup to cloud-init and made the optional SMART monitor skip systems with no monitorable devices.
+
 ## 1.8.0-alpha.2
 
 - Enabled network clock synchronization before the first package installation.

@@ -9,13 +9,41 @@ import sqlite3
 import subprocess
 from pathlib import Path
 from typing import Iterable
-from urllib.parse import quote_plus, urljoin, urlparse
+from urllib.parse import urlencode, urljoin, urlparse
 from urllib.request import Request, urlopen
 import zipfile
 
 
 SUPPORTED_SUFFIXES = {".txt", ".md", ".html", ".htm", ".pdf", ".epub"}
 WORD_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_'/-]{1,48}")
+STOP_WORDS = set(
+    "about after also any are because before can could did does doing have how into just "
+    "know like many more much need only please should some such tell than that the their "
+    "them then there these they things this those use using want was were what when where "
+    "which who why will with would you your and for from not but it its".split()
+)
+
+
+def keywords(text: str) -> list[str]:
+    return list(dict.fromkeys(
+        word for word in WORD_RE.findall(text.casefold()) if word not in STOP_WORDS
+    ))
+
+
+def retrieval_queries(question: str, history: list[dict]) -> tuple[str, list[str]]:
+    terms = keywords(question)
+    referring = re.search(r"\b(?:it|that|those|them|instead|the same)\b", question, re.I)
+    if referring and len(terms) <= 5:
+        for item in reversed(history):
+            previous = item.get("content")
+            if item.get("role") == "user" and isinstance(previous, str):
+                topic = keywords(previous[:8_000])
+                if len(topic) >= 2:
+                    terms = list(dict.fromkeys(topic[:5] + terms))
+                    break
+    manual_query = " ".join(terms[:16])
+    archive_queries = [" ".join(terms[:6]), " ".join(terms[:3])]
+    return manual_query, list(dict.fromkeys(query for query in archive_queries if query))
 
 
 @dataclass(frozen=True)
@@ -228,8 +256,7 @@ class KnowledgeIndex:
         return {"files": files, "updated": updated, "new_chunks": chunks, "total_chunks": self.count()}
 
     def search(self, query: str, limit: int = 8) -> list[SearchHit]:
-        tokens = [token.lower() for token in WORD_RE.findall(query)]
-        tokens = list(dict.fromkeys(tokens))[:16]
+        tokens = keywords(query)[:16]
         if not tokens:
             return []
         expression = " OR ".join(f'"{token.replace(chr(34), "")}"' for token in tokens)
@@ -272,7 +299,8 @@ class KiwixClient:
             return response.read(1_500_000).decode("utf-8", errors="replace")
 
     def search(self, query: str, limit: int = 3) -> list[SearchHit]:
-        search_url = urljoin(self.base_url, f"search?pattern={quote_plus(query)}")
+        params = urlencode({"pattern": query, "books.filter.lang": "eng", "pageLength": 12})
+        search_url = urljoin(self.base_url, f"search?{params}")
         html = self._get(search_url)
         parser = _LinkExtractor()
         parser.feed(html)
@@ -282,13 +310,14 @@ class KiwixClient:
             parsed = urlparse(absolute)
             if parsed.hostname not in {"127.0.0.1", "localhost", "::1"}:
                 continue
-            if "/content/" not in parsed.path or absolute in candidates:
+            if not parsed.path.startswith("/content/") or parsed.path.count("/") < 3 or absolute in candidates:
                 continue
             candidates.append(absolute)
             if len(candidates) >= limit:
                 break
 
         hits: list[SearchHit] = []
+        query_terms = set(keywords(query))
         for url in candidates:
             try:
                 page = self._get(url)
@@ -299,7 +328,11 @@ class KiwixClient:
                 continue
             title_match = re.search(r"<title[^>]*>(.*?)</title>", page, flags=re.I | re.S)
             title = html_to_text(title_match.group(1)) if title_match else urlparse(url).path.rsplit("/", 1)[-1]
-            hits.append(SearchHit(source=url, title=title, text=text[:6_000]))
+            passages = chunk_text(text, target=1_050)
+            if not passages:
+                continue
+            excerpt = max(passages, key=lambda passage: len(query_terms.intersection(keywords(passage))))
+            hits.append(SearchHit(source=url, title=title, text=excerpt[:1_250]))
         return hits
 
 

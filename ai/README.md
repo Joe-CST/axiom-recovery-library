@@ -165,7 +165,7 @@ The current safety envelope is stored in [config/storage-plan.toml](config/stora
 | Routing graph | 120 GiB |
 | AI models and indexes | 35 GiB |
 | OS and updates | 25 GiB |
-| Required free reserve | 80 GiB |
+| Required free reserve | 10 GiB |
 
 These are build limits, not estimates of third-party download sizes. The image builder must measure the real artifacts and fail before the free reserve is consumed.
 

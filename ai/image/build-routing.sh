@@ -60,7 +60,7 @@ if [[ ! -e graph-ready ]]; then
   docker logs -f aifeow-graph-build &
   while docker container inspect -f '{{.State.Running}}' aifeow-graph-build 2>/dev/null | grep -Fxq true; do
     free=$(df -B1 --output=avail . | tail -n 1)
-    if (( free < 80 * 1024 ** 3 )); then
+    if (( free < AIFEOW_RESERVE_GIB * 1024 ** 3 )); then
       docker stop aifeow-graph-build
       printf 'Road graph build stopped to protect the card’s free-space reserve.\n' >&2
       exit 1

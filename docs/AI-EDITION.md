@@ -7,7 +7,7 @@ the existing Axiom portal.
 ## Flash and connect
 
 1. Get the image and SHA-256 file from the
-   [v1.8.0-alpha.2 preview release](https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.2).
+   [v1.8.0-alpha.3 preview release](https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.3).
 2. In Raspberry Pi Imager, select Pi 5, choose **Use custom**, and select the
    `.img.xz` file. Flash a 1 TB microSD card and skip Imager OS customisation.
    Flashing erases the selected card.
@@ -45,6 +45,20 @@ optional buffer around an incident with a known location. Axiom evaluates
 the exclusion areas you supply against the stored road graph. Follow current
 official directions and posted closures when available.
 
+The same offline landmark directory is available in chat and the map. Try
+“Show the White House on the map,” “Walk from the Lincoln Memorial to the
+White House,” or “Avoid highways” after a driving route. The map can use a
+landmark as a start, destination, or incident location. Public landmark pins
+are approximate and may need a nearby access point or map tap. Use map taps
+or coordinates for places outside the directory. Coordinates are sourced from
+[Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing).
+
+Chat retrieves passages from indexed local manuals and searchable English
+Kiwix archives. For a follow-up question, it can reuse the topic from the
+recent conversation. The model answers from the passages it retrieves. Sources
+such as image-only documents and archives without a text index have limited
+chat coverage and remain accessible in the library.
+
 After setup, unplug Ethernet and test a cited answer, a library link, the
 offline map, and a route. Test a route with an exclusion area before relying
 on that workflow. When wired internet is available again, the hotspot shares
@@ -54,8 +68,15 @@ it with connected devices.
 
 The flash image embeds the installer and Hailo software. First boot obtains
 the model weights, library, and maps, and builds the route graph. Large
-optional collections may be skipped to protect the 80 GiB storage reserve.
+optional collections may be skipped to protect the 10 GiB storage reserve.
+Creating the road graph still needs temporary workspace during setup.
 This preview still needs first-boot and disconnected validation on a
 physical Pi 5 with an AI HAT+ 2.
+
+If first boot reports an account or SMART service error, check the journal
+with `sudo journalctl -b -u userconfig -u smartmontools --no-pager`. The AI
+image provisions `prepper` through cloud-init and skips the legacy interactive
+account wizard. The SMART monitor skips startup if its probe detects no
+monitorable devices. Other probe errors remain visible.
 
 Developer notes and source are under [`ai/`](../ai/).

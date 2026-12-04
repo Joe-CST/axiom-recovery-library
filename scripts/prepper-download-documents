@@ -23,7 +23,9 @@ PROGRESS = STATE_DIR / "content-progress.json"
 RESULT = STATE_DIR / "documents-result.json"
 SAFE_NAME = re.compile(r"^[A-Za-z0-9._-]+$")
 USER_AGENT = "Mozilla/5.0 (compatible; AxiomRecoveryLibrary/1.7)"
-RESERVE_GIB = int(os.environ.get("PREPPER_RESERVE_GIB", "80"))
+RESERVE_FILE = Path("/etc/prepper-library/reserve-gib")
+RESERVE_GIB = int(os.environ.get("PREPPER_RESERVE_GIB") or
+                  (RESERVE_FILE.read_text().strip() if RESERVE_FILE.is_file() else "80"))
 PROFILES = {"core", "sd256", "sd512", "full"}
 
 

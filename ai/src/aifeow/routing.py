@@ -100,6 +100,7 @@ class ValhallaClient:
             raise ValueError(f"mode must be one of: {', '.join(sorted(allowed_modes))}")
         locations = [_coordinate(origin, "origin"), _coordinate(destination, "destination")]
         for location in locations:
+            location["search_cutoff"] = 500
             location["search_filter"] = {
                 "exclude_toll": bool(avoid_tolls),
                 "exclude_ferry": bool(avoid_ferries),
@@ -120,6 +121,7 @@ class ValhallaClient:
                 "auto": {
                     "use_highways": 0.0 if avoid_highways else 0.5,
                     "use_tolls": 0.0 if avoid_tolls else 0.5,
+                    "use_ferry": 0.0 if avoid_ferries else 0.5,
                 }
             }
 
@@ -165,6 +167,10 @@ class ValhallaClient:
         ]
         if avoid_highways and summary.get("has_highway"):
             warnings.append("The route still uses at least one highway segment because the router could not fully avoid highways.")
+        if avoid_ferries and summary.get("has_ferry"):
+            warnings.append("The route includes a ferry segment.")
+        if avoid_tolls and summary.get("has_toll"):
+            warnings.append("The route includes a toll segment.")
         return {
             "summary": summary,
             "maneuvers": [

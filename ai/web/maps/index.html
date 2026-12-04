@@ -33,6 +33,13 @@
         </select>
       </section>
 
+      <form id="landmark-form">
+        <label for="landmark-query">Find an offline landmark</label>
+        <input id="landmark-query" maxlength="180" placeholder="White House, CN Tower, El Morro…" required>
+        <button type="submit">Find landmark</button>
+        <div id="landmark-results" aria-live="polite"></div>
+      </form>
+
       <form id="route-form">
         <h2>Plan a route</h2>
         <div class="coordinate-grid">
@@ -52,6 +59,7 @@
 
       <div id="route-result" class="result" aria-live="polite"></div>
       <button id="explain-route" type="button" hidden>Ask AI to explain this route</button>
+      <p id="route-explanation" class="result" aria-live="polite" hidden></p>
 
       <form id="incident-form">
         <h2>Add an exclusion zone</h2>

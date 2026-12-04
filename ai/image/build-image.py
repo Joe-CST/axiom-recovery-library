@@ -71,6 +71,12 @@ def main():
         from pyfatfs.PyFatFS import PyFatFS
 
         with PyFatFS(str(args.output), offset=base_builder.mbr_fat_offset(args.output), preserve_case=True) as fat:
+            cmdline = fat.readtext("cmdline.txt").strip()
+            # Cloud-init owns the prepper account on this appliance.
+            boot_flag = "systemd.mask=userconfig.service"
+            if boot_flag not in cmdline.split():
+                fat.writetext("cmdline.txt", f"{cmdline} {boot_flag}\n")
+            assert boot_flag in fat.readtext("cmdline.txt").split()
             fat.writetext("PREPPER-READ-ME.txt",
                 "Costa Axiom Recovery Library AI Edition\r\n\r\n"
                 "Use a Raspberry Pi 5, an AI HAT+ 2 and a 1 TB card.\r\n"
@@ -78,7 +84,12 @@ def main():
                 "Setup attempts network clock sync before installing packages.\r\n"
                 "Join Axiom Wi-Fi and open http://10.10.10.1/\r\n"
                 "See PREPPER-INSTALL.log, AIFEOW-MODEL.log and AIFEOW-ROUTING.log.\r\n")
-            assert fat.readbytes("prepper-autoinstall/prepper-builder.zip") == archive_path.read_bytes()
+            embedded = fat.readbytes("prepper-autoinstall/prepper-builder.zip")
+            assert embedded == archive_path.read_bytes()
+            with ZipFile(io.BytesIO(embedded)) as verified:
+                for filename in ("appliance.env", "smart-check.sh", "smart-devices.conf"):
+                    path = root / "image" / filename
+                    assert verified.read(prefix + "ai/image/" + filename) == path.read_bytes()
             image_config = fat.readtext("prepper-autoinstall/prepper-config.env")
             assert "HOTSPOT_SSID=Axiom\n" in image_config
             assert "CONTENT_PROFILE=full\n" in image_config

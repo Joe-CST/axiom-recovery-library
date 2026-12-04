@@ -8,10 +8,19 @@ PROFILE="${1:-full}"
 }
 
 case "${PROFILE}" in
-  core|sd256) export PREPPER_RESERVE_GIB=24 ;;
-  sd512) export PREPPER_RESERVE_GIB=48 ;;
-  full) export PREPPER_RESERVE_GIB=80 ;;
+  core|sd256) default_reserve=24 ;;
+  sd512) default_reserve=48 ;;
+  full) default_reserve=80 ;;
 esac
+reserve_file=/etc/prepper-library/reserve-gib
+if [[ -r "${reserve_file}" ]]; then
+  read -r default_reserve <"${reserve_file}"
+fi
+if [[ ! "${default_reserve}" =~ ^[1-9][0-9]?$ ]]; then
+  printf 'Invalid free-space reserve: %s GiB.\n' "${default_reserve}" >&2
+  exit 2
+fi
+export PREPPER_RESERVE_GIB="${default_reserve}"
 [[ ${EUID} -eq 0 ]] || {
   printf 'Run with sudo.\n' >&2
   exit 2

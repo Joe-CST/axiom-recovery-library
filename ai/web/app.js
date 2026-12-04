@@ -8,8 +8,10 @@
   const aiState = document.getElementById('ai-state');
   const statusGrid = document.getElementById('status-grid');
   const history = [];
+  let lastRoute = null;
+  const plannerPage = document.querySelector('.nav-links a:last-child').href;
 
-  const addMessage = (role, text, sources = [], warnings = [], route = null) => {
+  const addMessage = (role, text, sources = [], warnings = [], route = null, places = []) => {
     const article = document.createElement('article');
     article.className = `message ${role === 'user' ? 'user-message' : 'assistant-message'}`;
     const label = document.createElement('div');
@@ -54,9 +56,21 @@
     }
     if (route) {
       const link = document.createElement('a');
-      sessionStorage.setItem('aifeow-route', JSON.stringify(route));
-      link.href = new URL('../planner/?chat=1', location.href);
+      const url = new URL(plannerPage);
+      url.searchParams.set('chat', '1');
+      link.href = url.href;
       link.textContent = 'Open calculated route and directions';
+      link.addEventListener('click', () => {
+        sessionStorage.setItem('aifeow-route', JSON.stringify(route.request));
+      });
+      article.append(link);
+    }
+    for (const place of places) {
+      const link = document.createElement('a');
+      const url = new URL(plannerPage);
+      url.searchParams.set('place', place.id);
+      link.href = url.href;
+      link.textContent = `Show ${place.name} on the offline map`;
       article.append(link);
     }
     conversation.append(article);
@@ -76,6 +90,16 @@
     });
   });
 
+  const landmark = new URLSearchParams(location.search).get('landmark');
+  if (landmark) {
+    fetch(`/api/landmarks?id=${encodeURIComponent(landmark)}`)
+      .then((response) => response.json())
+      .then(({ places }) => {
+        if (places[0] && !question.value) question.value = `Tell me about ${places[0].name}.`;
+      })
+      .catch(() => {});
+  }
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const message = question.value.trim();
@@ -87,11 +111,12 @@
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, history: history.slice(-6) }),
+        body: JSON.stringify({ message, history: history.slice(-6), last_route: lastRoute }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
-      addMessage('assistant', payload.answer, payload.sources || [], payload.warnings || [], payload.route);
+      if (payload.route) lastRoute = payload.route.request;
+      addMessage('assistant', payload.answer, payload.sources || [], payload.warnings || [], payload.route, payload.places || []);
       history.push({ role: 'user', content: message }, { role: 'assistant', content: payload.answer });
     } catch (error) {
       addMessage('assistant', `I could not answer locally: ${error.message}`);

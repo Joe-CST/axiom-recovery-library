@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Standard release" src="https://img.shields.io/badge/standard-v1.7.1-08bddd">
-  <a href="https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.2"><img alt="AI edition preview" src="https://img.shields.io/badge/AI%20edition-v1.8.0--alpha.2-6d5bd0"></a>
+  <a href="https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.3"><img alt="AI edition preview" src="https://img.shields.io/badge/AI%20edition-v1.8.0--alpha.3-6d5bd0"></a>
   <img alt="Raspberry Pi" src="https://img.shields.io/badge/Raspberry%20Pi-3B%2FB%2B%20%7C%204B%20%7C%205B-c51a4a">
   <img alt="Works offline" src="https://img.shields.io/badge/works-offline-1f9d72">
   <img alt="Phone friendly" src="https://img.shields.io/badge/phone-friendly-6d5bd0">
@@ -42,11 +42,12 @@ Axiom portal. It requires a **Raspberry Pi 5 with the AI HAT+ 2** and a
 English using passages from installed manuals and Kiwix archives. You can
 open the cited sources from the answer.
 
-The offline planner gives turn-by-turn directions from map taps or coordinates.
+The offline planner gives turn-by-turn directions from landmark names, map taps,
+or coordinates. Try asking “Walk from the Lincoln Memorial to the White House.”
 It can try to avoid highways and route around exclusion areas you enter. It
 uses stored road data and has no live hazard information or road closures.
 
-**[Download the 1 TB AI preview](https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.2)**
+**[Download the 1 TB AI preview](https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.3)**
 · [AI Edition setup guide](docs/AI-EDITION.md)
 
 ## One box, two jobs: travel router and offline library
@@ -75,7 +76,7 @@ the 512 GB or 1 TB edition on a 256 GB card.
 | **256 GB** | Lowest-cost complete setup | [OpenStreetMap](https://www.openstreetmap.org/) maps, 54 manuals, illustrated [Wikipedia](https://www.wikipedia.org/), medical, agriculture, repair, power, engineering, and practical collections | **[Download 256 GB image](https://github.com/Joe-CST/axiom-recovery-library/releases/download/v1.7.1/Costa-Axiom-Pi3-Pi4-Pi5-256GB-v1.7.1.img.xz)** |
 | **512 GB** | Best balance of cost and depth | Everything in 256 GB, plus [Wiktionary](https://www.wiktionary.org/), [Wikiversity](https://www.wikiversity.org/), and the historical [Survivor Library](https://www.survivorlibrary.com/) | **[Download 512 GB image](https://github.com/Joe-CST/axiom-recovery-library/releases/download/v1.7.1/Costa-Axiom-Pi3-Pi4-Pi5-512GB-v1.7.1.img.xz)** |
 | **1 TB** | Maximum offline library | Everything in 512 GB, plus [Khan Academy](https://www.khanacademy.org/) and [Project Gutenberg](https://www.gutenberg.org/) | **[Download 1 TB image](https://github.com/Joe-CST/axiom-recovery-library/releases/download/v1.7.1/Costa-Axiom-Pi3-Pi4-Pi5-1TB-v1.7.1.img.xz)** |
-| **1 TB AI preview** | Pi 5 + AI HAT+ 2 | Axiom library and maps, local AI chat with citations, and offline route planning. Optional archives depend on available space. | **[Download AI Edition](https://github.com/Joe-CST/axiom-recovery-library/releases/download/v1.8.0-alpha.2/Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.2.img.xz)** |
+| **1 TB AI preview** | Pi 5 + AI HAT+ 2 | Axiom library and maps, cited local AI chat, offline landmark search, and route planning. Optional archives depend on available space. | **[Download AI Edition](https://github.com/Joe-CST/axiom-recovery-library/releases/download/v1.8.0-alpha.3/Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.3.img.xz)** |
 
 The image download is about 579 MiB. It is a compact installer. On first boot,
 the Pi downloads and verifies the selected library. That first setup can take
@@ -95,7 +96,7 @@ many hours or several days depending on the edition and internet speed.
 | Khan Academy and Project Gutenberg | ❌ | ❌ | ✅ | If space permits |
 | On-device AI chat with local citations | ❌ | ❌ | ❌ | ✅ |
 | Offline directions and exclusion areas | ❌ | ❌ | ❌ | ✅ |
-| Protected free-space reserve | 24 GiB | 48 GiB | 80 GiB | 80 GiB |
+| Protected free-space reserve | 24 GiB | 48 GiB | 80 GiB | 10 GiB |
 
 [See the detailed edition comparison →](docs/IMAGE-EDITIONS.md)
 
@@ -249,7 +250,7 @@ including complete compressed-image decompression and SHA-256 comparison. The
 mobile portal is tested at iPhone width. Physical hardware can vary, so test one
 complete first boot before preparing multiple cards.
 
-The **v1.8.0-alpha.2 AI Edition** is a hardware-test preview. The image and
+The **v1.8.0-alpha.3 AI Edition** is a hardware-test preview. The image and
 application checks passed on a workstation. Full first boot, HAT inference,
 and the complete North America road graph still need physical Pi validation.
 

@@ -19,10 +19,10 @@ python ai/image/build-image.py \
     --axiom . \
     --hailo-deb /path/to/hailo_gen_ai_model_zoo_5.1.1_arm64.deb \
     --credentials /path/to/private-credentials.txt \
-    --output Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.2.img
-xz -T3 -3 -k Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.2.img
-xz -t Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.2.img.xz
-sha256sum Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.2.img.xz > Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.2.img.xz.sha256
+    --output Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.3.img
+xz -T3 -1 -k Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.3.img
+xz -t Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.3.img.xz
+sha256sum Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.3.img.xz > Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.3.img.xz.sha256
 ```
 
 The preview uses Axiom's public default credentials and the committed base
