@@ -19,13 +19,13 @@ python ai/image/build-image.py \
     --axiom . \
     --hailo-deb /path/to/hailo_gen_ai_model_zoo_5.1.1_arm64.deb \
     --credentials /path/to/private-credentials.txt \
-    --output Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.1.img
-xz -T3 -3 -k Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.1.img
-xz -t Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.1.img.xz
-sha256sum Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.1.img.xz > Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.1.img.xz.sha256
+    --output Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.2.img
+xz -T3 -3 -k Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.2.img
+xz -t Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.2.img.xz
+sha256sum Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.2.img.xz > Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.2.img.xz.sha256
 ```
 
-The preview build uses Axiom's public default credentials and the installer
-from commit `c02f2d9`, which includes the first-boot resume and map fixes.
+The preview uses Axiom's public default credentials and the committed base
+installer, including first-boot clock synchronization and strict APT updates.
 Run the disconnected first-boot checks in the [AI guide](../../docs/AI-EDITION.md)
 on a physical Pi before promoting an AI image to a stable release.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0-alpha.2
+
+- Enabled network clock synchronization before the first package installation.
+- Required a fresh, signed package index before each install attempt. This
+  fixes the stale-index fallback that caused first-boot package downloads to
+  return 404 when the Pi clock was behind.
+- Added regression tests for clock sync, strict package validation, and retry.
+
 ## 1.8.0-alpha.1
 
 - Added the 1 TB Axiom AI Edition preview for Raspberry Pi 5 and AI HAT+ 2.

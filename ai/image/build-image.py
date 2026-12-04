@@ -72,9 +72,10 @@ def main():
 
         with PyFatFS(str(args.output), offset=base_builder.mbr_fat_offset(args.output), preserve_case=True) as fat:
             fat.writetext("PREPPER-READ-ME.txt",
-                "AI for the End of the World\r\n\r\n"
+                "Costa Axiom Recovery Library AI Edition\r\n\r\n"
                 "Use a Raspberry Pi 5, an AI HAT+ 2 and a 1 TB card.\r\n"
                 "Connect wired internet on the first boot. Keep power connected.\r\n"
+                "Setup attempts network clock sync before installing packages.\r\n"
                 "Join Axiom Wi-Fi and open http://10.10.10.1/\r\n"
                 "See PREPPER-INSTALL.log, AIFEOW-MODEL.log and AIFEOW-ROUTING.log.\r\n")
             assert fat.readbytes("prepper-autoinstall/prepper-builder.zip") == archive_path.read_bytes()

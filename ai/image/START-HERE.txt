@@ -1,9 +1,9 @@
 COSTA AXIOM RECOVERY LIBRARY · AI EDITION
-Raspberry Pi 5 + AI HAT+ 2 | 1 TB microSD | v1.8.0-alpha.1
+Raspberry Pi 5 + AI HAT+ 2 | 1 TB microSD | v1.8.0-alpha.2
 
 1. Install the AI HAT+ 2 and its heatsink with the Pi powered off.
 2. In Raspberry Pi Imager, select Pi 5 and choose Use custom. Select
-   Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.1.img.xz and your 1 TB microSD card.
+   Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.2.img.xz and your 1 TB microSD card.
    Flashing erases the selected card. Skip Imager OS customisation.
 3. Insert the card, connect Ethernet with internet access, and power on.
    Setup is automatic. Keep Ethernet and power connected during setup.

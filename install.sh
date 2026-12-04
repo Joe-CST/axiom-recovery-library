@@ -43,8 +43,9 @@ ARCH="$(dpkg --print-architecture)"
 [[ "${ARCH}" == "arm64" ]] || die "Install the 64-bit Raspberry Pi OS image (detected ${ARCH})."
 
 export DEBIAN_FRONTEND=noninteractive
-apt-get update
-apt-get install -y --no-install-recommends \
+# shellcheck source=scripts/prepper-apt.sh
+source "${PROJECT_DIR}/scripts/prepper-apt.sh"
+prepper_apt_install \
   aria2 avahi-daemon ca-certificates curl dnsutils jq kiwix-tools \
   network-manager nginx openssh-server python3 qrencode rfkill rsync smartmontools
 

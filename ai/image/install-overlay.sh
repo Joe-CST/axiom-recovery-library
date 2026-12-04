@@ -3,9 +3,10 @@ set -Eeuo pipefail
 
 ai=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 export DEBIAN_FRONTEND=noninteractive
-apt-get update
-apt-get install -y --no-install-recommends docker.io poppler-utils dkms hailo-h10-all
-apt-get install -y --no-install-recommends "$ai/vendor/hailo_gen_ai_model_zoo_5.1.1_arm64.deb"
+# The image ships the Axiom base installer and its shared APT helper.
+source "$ai/../scripts/prepper-apt.sh"
+prepper_apt_install docker.io poppler-utils dkms hailo-h10-all \
+  "$ai/vendor/hailo_gen_ai_model_zoo_5.1.1_arm64.deb"
 ldd /usr/bin/hailo-ollama | tee /var/log/prepper-library/hailo-libraries.log
 if grep -q 'not found' /var/log/prepper-library/hailo-libraries.log; then
   printf 'Hailo Ollama is missing a matching runtime library.\n' >&2

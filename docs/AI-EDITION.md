@@ -7,7 +7,7 @@ the existing Axiom portal.
 ## Flash and connect
 
 1. Get the image and SHA-256 file from the
-   [v1.8.0-alpha.1 preview release](https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.1).
+   [v1.8.0-alpha.2 preview release](https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.2).
 2. In Raspberry Pi Imager, select Pi 5, choose **Use custom**, and select the
    `.img.xz` file. Flash a 1 TB microSD card and skip Imager OS customisation.
    Flashing erases the selected card.
@@ -22,9 +22,15 @@ the existing Axiom portal.
 
 | Boot-partition file | What it shows |
 |---|---|
-| `PREPPER-INSTALL.log` | Overall setup and library progress |
+| `PREPPER-INSTALL.log` | Clock synchronization, package installation, and library progress |
 | `AIFEOW-MODEL.log` | Hailo detection, model download, and test inference |
 | `AIFEOW-ROUTING.log` | Road data download and local graph construction |
+
+The installer enables network time synchronization before installing packages.
+If sync is unavailable, setup continues only after APT validates fresh signed
+package lists with the current clock. If that check fails, leave Ethernet
+connected so the installer can retry. The log records the Pi’s UTC time and
+any package verification errors.
 
 ## Ask AI and plan a route
 
