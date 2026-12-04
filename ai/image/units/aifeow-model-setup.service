@@ -1,0 +1,17 @@
+[Unit]
+Description=Download and verify the model on the Hailo-10H
+Wants=network-online.target
+After=network-online.target aifeow-hailo.service
+ConditionPathExists=!/var/lib/aifeow/model-verified
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/aifeow/config.env
+ExecStart=/usr/local/sbin/aifeow-model-setup
+TimeoutStartSec=1h
+Restart=on-failure
+RestartSec=5min
+
+[Install]
+WantedBy=multi-user.target

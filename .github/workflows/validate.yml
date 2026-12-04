@@ -35,5 +35,11 @@ jobs:
             tools/*.py
       - name: Run regression tests
         run: python -m unittest discover -s tests -v
+      - name: Check the AI edition
+        run: |
+          for script in ai/image/*.sh; do
+            bash -n "$script"
+          done
+          python -m unittest discover -s ai/tests -v
       - name: Confirm release version
         run: test "$(cat VERSION)" = "1.7.1"

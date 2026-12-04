@@ -1,0 +1,19 @@
+[Unit]
+Description=Axiom offline AI portal API
+After=network.target
+
+[Service]
+EnvironmentFile=/etc/aifeow/config.env
+Environment=PYTHONPATH=/opt/aifeow/src PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m aifeow.service
+User=aifeow
+Restart=on-failure
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/aifeow/index
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

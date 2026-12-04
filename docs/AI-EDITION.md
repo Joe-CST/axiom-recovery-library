@@ -1,0 +1,55 @@
+# Axiom AI Edition
+
+The AI Edition is a 1 TB edition of Costa Axiom Recovery Library for Raspberry
+Pi 5 with the Raspberry Pi AI HAT+ 2. It adds **Ask AI** and **Plan route** to
+the existing Axiom portal.
+
+## Flash and connect
+
+1. Get the image and SHA-256 file from the
+   [v1.8.0-alpha.1 preview release](https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.1).
+2. In Raspberry Pi Imager, select Pi 5, choose **Use custom**, and select the
+   `.img.xz` file. Flash a 1 TB microSD card and skip Imager OS customisation.
+   Flashing erases the selected card.
+3. With the Pi powered off, fit the AI HAT+ 2 and its heatsink. Insert the
+   flashed card and connect Ethernet with internet access. Boot the Pi.
+4. Join **Axiom** Wi-Fi and open [http://10.10.10.1](http://10.10.10.1).
+   The portal opens before all downloads finish. Use the Wi-Fi and SSH defaults
+   in the [main README](../README.md#5-connect-your-phone).
+5. Allow time for the model download, library downloads, maps, and road graph
+   build. The setup writes `PREPPER_READY.txt` to the boot partition when its
+   checks complete. The full first boot can take many hours.
+
+| Boot-partition file | What it shows |
+|---|---|
+| `PREPPER-INSTALL.log` | Overall setup and library progress |
+| `AIFEOW-MODEL.log` | Hailo detection, model download, and test inference |
+| `AIFEOW-ROUTING.log` | Road data download and local graph construction |
+
+## Ask AI and plan a route
+
+Open **Ask AI** to ask a question and follow the citations to the original
+manuals or archive pages. The language model runs on the AI HAT+ 2. The Pi
+handles document indexing, retrieval, and route calculation.
+
+Open **Maps → Plan route** to choose a start, destination, and travel mode.
+For driving, select **Try to avoid highways** if you prefer local roads. The
+result reports highway use if a highway segment remains. Add a radius and
+optional buffer around an incident with a known location. Axiom evaluates
+the exclusion areas you supply against the stored road graph. Follow current
+official directions and posted closures when available.
+
+After setup, unplug Ethernet and test a cited answer, a library link, the
+offline map, and a route. Test a route with an exclusion area before relying
+on that workflow. When wired internet is available again, the hotspot shares
+it with connected devices.
+
+## Preview status
+
+The flash image embeds the installer and Hailo software. First boot obtains
+the model weights, library, and maps, and builds the route graph. Large
+optional collections may be skipped to protect the 80 GiB storage reserve.
+This preview still needs first-boot and disconnected validation on a
+physical Pi 5 with an AI HAT+ 2.
+
+Developer notes and source are under [`ai/`](../ai/).

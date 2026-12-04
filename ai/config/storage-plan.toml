@@ -1,0 +1,12 @@
+# Safety budgets for a nominal 1 TB device. The installer checks real free space;
+# these are envelopes, not promises about third-party archive sizes.
+[storage]
+minimum_device_gib = 900
+reserve_free_gib = 80
+
+[budgets_gib]
+offline_library = 600
+display_maps = 140
+routing_graph = 120
+ai_models_and_index = 35
+system_and_updates = 25

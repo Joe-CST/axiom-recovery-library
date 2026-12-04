@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodically refresh the offline knowledge index
+
+[Timer]
+OnBootSec=8min
+OnUnitActiveSec=12h
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

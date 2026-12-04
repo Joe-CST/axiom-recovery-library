@@ -1,0 +1,31 @@
+COSTA AXIOM RECOVERY LIBRARY · AI EDITION
+Raspberry Pi 5 + AI HAT+ 2 | 1 TB microSD | v1.8.0-alpha.1
+
+1. Install the AI HAT+ 2 and its heatsink with the Pi powered off.
+2. In Raspberry Pi Imager, select Pi 5 and choose Use custom. Select
+   Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.1.img.xz and your 1 TB microSD card.
+   Flashing erases the selected card. Skip Imager OS customisation.
+3. Insert the card, connect Ethernet with internet access, and power on.
+   Setup is automatic. Keep Ethernet and power connected during setup.
+4. Join your usual Axiom Wi-Fi and open http://10.10.10.1/ in your phone
+   browser. Your existing Axiom Wi-Fi and prepper SSH credentials apply.
+5. Use Ask AI in the Axiom portal. Use Plan route from the offline map.
+   Routes avoid your entered exclusion areas when a route is available.
+   The planner uses stored roads and has no live hazard or closure data.
+
+First boot downloads the Hailo model, the offline library, and the maps.
+It also builds a separate offline road graph. The library and road graph
+can take many hours to finish. The original portal opens earlier.
+
+The boot partition contains PREPPER-INSTALL.log for overall progress,
+AIFEOW-MODEL.log for the HAT, and AIFEOW-ROUTING.log for the road graph.
+PREPPER_READY.txt appears after the full setup passes its checks.
+Larger optional archives can be skipped to preserve 80 GiB of free space.
+The Axiom status page shows the number of installed archives.
+
+After setup, disconnect Ethernet and test a chat answer, the original
+library, the map, and a planned route. All language-model inference uses
+the Hailo-10H. Indexing, document retrieval, and road routing run on the Pi.
+
+The boot payload has been checked on a workstation. This build still
+needs its first end-to-end test on a physical Pi 5 with the AI HAT+ 2.

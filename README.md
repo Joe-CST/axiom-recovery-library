@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <img alt="Release" src="https://img.shields.io/badge/release-v1.7.1-08bddd">
+  <img alt="Standard release" src="https://img.shields.io/badge/standard-v1.7.1-08bddd">
+  <a href="https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.1"><img alt="AI edition preview" src="https://img.shields.io/badge/AI%20edition-v1.8.0--alpha.1-6d5bd0"></a>
   <img alt="Raspberry Pi" src="https://img.shields.io/badge/Raspberry%20Pi-3B%2FB%2B%20%7C%204B%20%7C%205B-c51a4a">
   <img alt="Works offline" src="https://img.shields.io/badge/works-offline-1f9d72">
   <img alt="Phone friendly" src="https://img.shields.io/badge/phone-friendly-6d5bd0">
@@ -33,6 +34,21 @@ and the depth of content you want. The Pi creates its own Wi-Fi network named
   Alaska, Hawaii, and U.S. territories;
 - a step-by-step recovery guide designed for a phone screen.
 
+### Axiom AI Edition
+
+The **1 TB AI Edition** adds **Ask AI** and **Plan route** to the familiar
+Axiom portal. It requires a **Raspberry Pi 5 with the AI HAT+ 2** and a
+**1 TB microSD card**. Chat runs on the HAT and answers questions in plain
+English using passages from installed manuals and Kiwix archives. You can
+open the cited sources from the answer.
+
+The offline planner gives turn-by-turn directions from map taps or coordinates.
+It can try to avoid highways and route around exclusion areas you enter. It
+uses stored road data and has no live hazard information or road closures.
+
+**[Download the 1 TB AI preview](https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.1)**
+· [AI Edition setup guide](docs/AI-EDITION.md)
+
 ## One box, two jobs: travel router and offline library
 
 > **Axiom is useful every day—not only during a disaster.**
@@ -45,8 +61,9 @@ travel router in a hotel, cabin, workshop, RV, or temporary location.
 If the internet connection fails—or there is no internet at all—the Axiom
 Wi-Fi network and the entire local knowledge library **keep working**. You can
 still open `http://10.10.10.1`, read the guides, search the offline archives,
-and use the downloaded maps. No cloud service, subscription, or outside
-connection is required for the offline features.
+and use the downloaded maps. On the AI Edition, chat and route planning also
+work offline once their first-boot setup completes. No cloud service or
+subscription is required.
 
 ## 1. Choose the correct download
 
@@ -58,6 +75,7 @@ the 512 GB or 1 TB edition on a 256 GB card.
 | **256 GB** | Lowest-cost complete setup | [OpenStreetMap](https://www.openstreetmap.org/) maps, 54 manuals, illustrated [Wikipedia](https://www.wikipedia.org/), medical, agriculture, repair, power, engineering, and practical collections | **[Download 256 GB image](https://github.com/Joe-CST/axiom-recovery-library/releases/download/v1.7.1/Costa-Axiom-Pi3-Pi4-Pi5-256GB-v1.7.1.img.xz)** |
 | **512 GB** | Best balance of cost and depth | Everything in 256 GB, plus [Wiktionary](https://www.wiktionary.org/), [Wikiversity](https://www.wikiversity.org/), and the historical [Survivor Library](https://www.survivorlibrary.com/) | **[Download 512 GB image](https://github.com/Joe-CST/axiom-recovery-library/releases/download/v1.7.1/Costa-Axiom-Pi3-Pi4-Pi5-512GB-v1.7.1.img.xz)** |
 | **1 TB** | Maximum offline library | Everything in 512 GB, plus [Khan Academy](https://www.khanacademy.org/) and [Project Gutenberg](https://www.gutenberg.org/) | **[Download 1 TB image](https://github.com/Joe-CST/axiom-recovery-library/releases/download/v1.7.1/Costa-Axiom-Pi3-Pi4-Pi5-1TB-v1.7.1.img.xz)** |
+| **1 TB AI preview** | Pi 5 + AI HAT+ 2 | Axiom library and maps, local AI chat with citations, and offline route planning. Optional archives depend on available space. | **[Download AI Edition](https://github.com/Joe-CST/axiom-recovery-library/releases/download/v1.8.0-alpha.1/Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.1.img.xz)** |
 
 The image download is about 579 MiB. It is a compact installer. On first boot,
 the Pi downloads and verifies the selected library. That first setup can take
@@ -65,19 +83,19 @@ many hours or several days depending on the edition and internet speed.
 
 ### What is in each edition?
 
-| Feature | 256 GB | 512 GB | 1 TB |
-|---|:---:|:---:|:---:|
-| Pi 3B/B+, Pi 4B, and Pi 5B support | ✅ | ✅ | ✅ |
-| Axiom Wi-Fi, mobile portal, SSH, and Ethernet sharing | ✅ | ✅ | ✅ |
-| North America and Puerto Rico offline maps | ✅ | ✅ | ✅ |
-| 54 practical manuals | ✅ | ✅ | ✅ |
-| Full illustrated English Wikipedia | ✅ | ✅ | ✅ |
-| Medical, agriculture, energy, repair, engineering, and practical Q&A | ✅ | ✅ | ✅ |
-| Wiktionary and Wikiversity | ❌ | ✅ | ✅ |
-| Historical Survivor Library | ❌ | ✅ | ✅ |
-| Khan Academy | ❌ | ❌ | ✅ |
-| Project Gutenberg | ❌ | ❌ | ✅ |
-| Protected free-space reserve | 24 GiB | 48 GiB | 80 GiB |
+| Feature | 256 GB | 512 GB | 1 TB | 1 TB AI preview |
+|---|:---:|:---:|:---:|:---:|
+| Raspberry Pi support | 3B/B+, 4B, 5B | 3B/B+, 4B, 5B | 3B/B+, 4B, 5B | 5B + AI HAT+ 2 |
+| Axiom Wi-Fi, mobile portal, SSH, and Ethernet sharing | ✅ | ✅ | ✅ | ✅ |
+| North America and Puerto Rico offline maps | ✅ | ✅ | ✅ | ✅ |
+| Practical manuals and full illustrated English Wikipedia | ✅ | ✅ | ✅ | ✅ |
+| Medical, agriculture, energy, repair, engineering, and practical Q&A | ✅ | ✅ | ✅ | ✅ |
+| Wiktionary and Wikiversity | ❌ | ✅ | ✅ | If space permits |
+| Historical Survivor Library | ❌ | ✅ | ✅ | If space permits |
+| Khan Academy and Project Gutenberg | ❌ | ❌ | ✅ | If space permits |
+| On-device AI chat with local citations | ❌ | ❌ | ❌ | ✅ |
+| Offline directions and exclusion areas | ❌ | ❌ | ❌ | ✅ |
+| Protected free-space reserve | 24 GiB | 48 GiB | 80 GiB | 80 GiB |
 
 [See the detailed edition comparison →](docs/IMAGE-EDITIONS.md)
 
@@ -90,6 +108,9 @@ At minimum:
 - the correct power supply for that Pi;
 - an Ethernet cable and internet connection for the first setup;
 - another computer for flashing the image.
+
+For the AI Edition, use a Pi 5, the **AI HAT+ 2**, its heatsink, an Active
+Cooler, and a 1 TB microSD card. Check that your case clears the HAT.
 
 For most people, the best low-cost combination is a **Pi 4 with a 256 GB
 microSD card**. For the full library, use a **Pi 5, active cooling, and a
@@ -150,6 +171,11 @@ confirm.
 Downloads resume after a reboot or connection loss. The 1 TB edition can take
 days on a slower connection.
 
+The **AI Edition** also downloads its Hailo model and builds a separate road
+graph on first boot. The regular library status can show ready earlier. Wait
+for `PREPPER_READY.txt` before running the full disconnected test. The
+[AI Edition guide](docs/AI-EDITION.md) lists the model and routing logs.
+
 The map installer adjusts detail to available memory so low-memory boards do
 not run out of RAM: 2 GB systems use maximum zoom 13, 4 GB systems use maximum
 zoom 14, and systems with at least 6 GiB of total RAM use maximum zoom 15. Use
@@ -196,6 +222,7 @@ password command and safe deployment advice.
 
 - [Complete installation guide](docs/INSTALL.md)
 - [Edition comparison](docs/IMAGE-EDITIONS.md)
+- [AI Edition setup and testing](docs/AI-EDITION.md)
 - [Hardware and off-grid shopping guide](docs/HARDWARE.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Security and changing passwords](SECURITY.md)
@@ -221,6 +248,10 @@ Version **1.7.1** has software-level verification for all three editions,
 including complete compressed-image decompression and SHA-256 comparison. The
 mobile portal is tested at iPhone width. Physical hardware can vary, so test one
 complete first boot before preparing multiple cards.
+
+The **v1.8.0-alpha.1 AI Edition** is a hardware-test preview. The image and
+application checks passed on a workstation. Full first boot, HAT inference,
+and the complete North America road graph still need physical Pi validation.
 
 ## About the creator
 

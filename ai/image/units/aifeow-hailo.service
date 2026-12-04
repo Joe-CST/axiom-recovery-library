@@ -1,0 +1,16 @@
+[Unit]
+Description=Hailo-10H local model server
+After=systemd-modules-load.service
+
+[Service]
+ExecStart=/usr/bin/hailo-ollama
+Environment=OLLAMA_HOST=127.0.0.1:8000
+User=aifeow
+SupplementaryGroups=video render
+StateDirectory=aifeow
+Restart=on-failure
+RestartSec=15s
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

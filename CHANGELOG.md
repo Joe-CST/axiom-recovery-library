@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0-alpha.1
+
+- Added the 1 TB Axiom AI Edition preview for Raspberry Pi 5 and AI HAT+ 2.
+- Added local question answering with citations to installed reference material.
+- Added offline directions with a highway preference and user-entered exclusion areas.
+- Included the installer resume and map-download fixes listed below in the AI image.
+- Preserved the three standard v1.7.1 downloads as the stable release.
+
 ## Unreleased
 
 - Removed the `cloud-final.service` ordering dependency that prevented the

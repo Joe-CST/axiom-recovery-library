@@ -1,0 +1,15 @@
+[Unit]
+Description=Hailo local Ollama-compatible generative AI service
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/hailo-ollama
+Restart=on-failure
+RestartSec=5
+User=aifeow
+Group=aifeow
+SupplementaryGroups=render video
+
+[Install]
+WantedBy=multi-user.target

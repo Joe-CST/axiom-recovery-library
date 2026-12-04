@@ -1,0 +1,15 @@
+[Unit]
+Description=Axiom local offline road routing
+After=docker.service
+Requires=docker.service
+ConditionPathExists=/srv/aifeow/valhalla/graph-ready
+
+[Service]
+EnvironmentFile=/etc/aifeow/config.env
+ExecStart=/usr/bin/docker run --rm --pull=never --name aifeow-valhalla --network host -v /srv/aifeow/valhalla:/data:ro --entrypoint valhalla_service ${VALHALLA_IMAGE} /data/valhalla.json 2
+ExecStop=/usr/bin/docker stop aifeow-valhalla
+Restart=on-failure
+RestartSec=15s
+
+[Install]
+WantedBy=multi-user.target

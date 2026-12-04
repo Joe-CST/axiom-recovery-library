@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171d20">
+  <title>Offline route planner · AI for the End of the World</title>
+  <link rel="stylesheet" href="./vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="./map.css">
+</head>
+<body>
+  <a class="skip-link" href="#map">Skip to map</a>
+  <header class="map-header">
+    <a class="back" href="/">← AI</a>
+    <div class="map-title">
+      <img src="/costa-logo.png" alt="Costa">
+      <div><strong>Offline route planner</strong><span>Stored maps · local routing · incident exclusions</span></div>
+    </div>
+    <button id="panel-toggle" type="button" aria-expanded="true" aria-controls="planner">Planner</button>
+  </header>
+
+  <main id="map" aria-label="Offline map. Tap to set the selected coordinate." tabindex="-1"></main>
+
+  <aside class="planner" id="planner" aria-label="Route and incident planner">
+    <div class="planner-scroll">
+      <section>
+        <p class="eyebrow">SET POINTS</p>
+        <label for="click-target">Map taps set</label>
+        <select id="click-target">
+          <option value="origin">Route start</option>
+          <option value="destination">Destination</option>
+          <option value="incident">Incident location</option>
+        </select>
+      </section>
+
+      <form id="route-form">
+        <h2>Plan a route</h2>
+        <div class="coordinate-grid">
+          <label>Start latitude<input id="origin-lat" inputmode="decimal" required></label>
+          <label>Start longitude<input id="origin-lon" inputmode="decimal" required></label>
+          <label>End latitude<input id="destination-lat" inputmode="decimal" required></label>
+          <label>End longitude<input id="destination-lon" inputmode="decimal" required></label>
+        </div>
+        <label>Travel mode<select id="route-mode"><option value="auto">Drive</option><option value="bicycle">Bicycle</option><option value="pedestrian">Walk</option></select></label>
+        <div class="checks">
+          <label><input id="avoid-highways" type="checkbox"> Try to avoid highways</label>
+          <label><input id="avoid-tolls" type="checkbox"> Avoid tolls</label>
+          <label><input id="avoid-ferries" type="checkbox"> Avoid ferries</label>
+        </div>
+        <button class="primary" type="submit">Calculate locally</button>
+      </form>
+
+      <div id="route-result" class="result" aria-live="polite"></div>
+      <button id="explain-route" type="button" hidden>Ask AI to explain this route</button>
+
+      <form id="incident-form">
+        <h2>Add an exclusion zone</h2>
+        <p class="help">Use an official boundary when available. Otherwise enter a planning radius and a separate uncertainty buffer. The AI does not calculate a blast or fallout radius.</p>
+        <label>Name<input id="incident-name" value="Reported incident" maxlength="100" required></label>
+        <label>Type<select id="incident-kind"><option value="nuclear">Nuclear</option><option value="radiological">Radiological</option><option value="chemical">Chemical</option><option value="wildfire">Wildfire</option><option value="flood">Flood</option><option value="meteor">Meteor impact</option><option value="other">Other</option></select></label>
+        <div class="coordinate-grid">
+          <label>Latitude<input id="incident-lat" inputmode="decimal" required></label>
+          <label>Longitude<input id="incident-lon" inputmode="decimal" required></label>
+          <label>Known radius (km)<input id="incident-radius" type="number" min="0.1" max="1000" step="0.1" required></label>
+          <label>Uncertainty buffer (km)<input id="incident-uncertainty" type="number" min="0" max="1000" step="0.1" value="0" required></label>
+        </div>
+        <button type="submit">Add boundary</button>
+      </form>
+      <div id="incidents-list" class="incidents-list"></div>
+
+      <div class="warning"><strong>Never assume a route is safe.</strong><span>The planner cannot see live wind, radiation, structural damage, traffic, closures, or official orders.</span></div>
+    </div>
+  </aside>
+
+  <div id="map-message" class="map-message" role="status"><strong>Checking offline map…</strong><span>The map opens when its local archive is ready.</span></div>
+  <script src="./vendor/pmtiles.js"></script>
+  <script type="module" src="./map.js"></script>
+</body>
+</html>

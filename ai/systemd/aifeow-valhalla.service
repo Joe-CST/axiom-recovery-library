@@ -1,0 +1,16 @@
+[Unit]
+Description=Offline Valhalla routing engine
+After=docker.service local-fs.target
+Requires=docker.service
+ConditionPathExists=/srv/aifeow/valhalla/valhalla_tiles.tar
+
+[Service]
+Type=simple
+Restart=on-failure
+RestartSec=10
+ExecStartPre=-/usr/bin/docker rm -f aifeow-valhalla
+ExecStart=/usr/bin/docker run --rm --name aifeow-valhalla --network host -v /srv/aifeow/valhalla:/custom_files:rw -e use_tiles_ignore_pbf=True -e force_rebuild=False ghcr.io/valhalla/valhalla-scripted:3.8.3-arm64
+ExecStop=/usr/bin/docker stop -t 20 aifeow-valhalla
+
+[Install]
+WantedBy=multi-user.target

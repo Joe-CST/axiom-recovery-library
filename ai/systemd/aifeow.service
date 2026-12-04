@@ -1,0 +1,23 @@
+[Unit]
+Description=AI for the End of the World local API
+After=network.target hailo-ollama.service
+Wants=hailo-ollama.service
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/aifeow/config.env
+ExecStart=/opt/aifeow/venv/bin/aifeow-server
+Restart=on-failure
+RestartSec=4
+User=aifeow
+Group=aifeow
+SupplementaryGroups=render video
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/aifeow/index
+ReadOnlyPaths=/srv/aifeow/library
+
+[Install]
+WantedBy=multi-user.target

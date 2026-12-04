@@ -1,0 +1,14 @@
+[Unit]
+Description=Index verified local Axiom manuals for chat
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/aifeow/config.env
+Environment=PYTHONPATH=/opt/aifeow/src PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m aifeow.retrieval --root ${AIFEOW_CONTENT_ROOT} --db ${AIFEOW_INDEX}
+User=aifeow
+Nice=10
+PrivateNetwork=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/aifeow/index

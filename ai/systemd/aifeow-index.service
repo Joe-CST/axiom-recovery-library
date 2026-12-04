@@ -1,0 +1,19 @@
+[Unit]
+Description=Refresh AI for the End of the World knowledge index
+After=local-fs.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/aifeow/config.env
+ExecStart=/opt/aifeow/venv/bin/aifeow-index --root /srv/aifeow/library --db /srv/aifeow/index/knowledge.sqlite3
+User=aifeow
+Group=aifeow
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/aifeow/index
+ReadOnlyPaths=/srv/aifeow/library

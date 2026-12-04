@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-for-the-end-of-the-world"
+version = "0.1.0a1"
+description = "A private, offline recovery assistant for Raspberry Pi 5 and AI HAT+ 2"
+requires-python = ">=3.11"
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "Jose Armando Costa" }]
+dependencies = []
+
+[project.scripts]
+aifeow-server = "aifeow.service:main"
+aifeow-index = "aifeow.retrieval:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

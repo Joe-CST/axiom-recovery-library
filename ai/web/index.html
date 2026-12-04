@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171d20">
+  <title>AI for the End of the World</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#assistant">Skip to the assistant</a>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a class="brand" href="/" aria-current="page">
+      <img src="/costa-logo.png" alt="Costa" width="88" height="31">
+      <span>End of the World AI</span>
+    </a>
+    <div class="nav-links">
+      <a href="#assistant">Ask AI</a>
+      <a href="/library/">Library</a>
+      <a href="/maps/">Maps</a>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">LOCAL · PRIVATE · WORKS OFFLINE</p>
+        <h1 id="page-title">Ask what to do next.</h1>
+        <p class="lede">A Raspberry Pi 5 and AI HAT+ 2 turn the offline recovery library into a conversational assistant. It reads the local sources, answers in plain English, cites what it used, and can plan routes around boundaries you enter.</p>
+      </div>
+      <aside class="truth-card">
+        <strong>No cloud required</strong>
+        <span>Your questions and local incident data stay on this Pi.</span>
+      </aside>
+    </section>
+
+    <section class="assistant-shell" id="assistant" aria-labelledby="assistant-title">
+      <header class="assistant-header">
+        <div>
+          <p class="eyebrow">OFFLINE ASSISTANT</p>
+          <h2 id="assistant-title">How can I help?</h2>
+        </div>
+        <span class="status-pill" id="ai-state">Checking AI…</span>
+      </header>
+
+      <div class="prompt-chips" aria-label="Example questions">
+        <button type="button" data-prompt="I have no safe drinking water. What should I do first?">Treat drinking water</button>
+        <button type="button" data-prompt="Help me assess and dress a deep cut. What danger signs require urgent help?">Treat a wound</button>
+        <button type="button" data-prompt="Plan the first week of a food garden using hand tools and limited water.">Start growing food</button>
+        <button type="button" data-prompt="What should I do after a radiological incident? Separate immediate actions from later planning.">Radiological incident</button>
+      </div>
+
+      <div class="conversation" id="conversation" aria-live="polite" aria-busy="false">
+        <article class="message assistant-message">
+          <div class="message-label">Local AI</div>
+          <p>Tell me what happened, what resources you have, and what you need. For a route, you can also open the map and tap your start, destination, and incident boundaries.</p>
+        </article>
+      </div>
+
+      <form class="composer" id="chat-form">
+        <label for="question">Your question</label>
+        <textarea id="question" name="question" rows="3" maxlength="8000" placeholder="Example: I am at 28.54,-81.38 and need a route to 28.30,-81.40 that avoids highways and the active incident area." required></textarea>
+        <div class="composer-actions">
+          <span id="composer-help">Answers include local citations when matching sources are available.</span>
+          <button type="submit" id="send-button">Ask local AI</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="system-panel" aria-labelledby="system-title">
+      <div>
+        <p class="eyebrow">SYSTEM CHECK</p>
+        <h2 id="system-title">Ready when the network is not</h2>
+      </div>
+      <div class="status-grid" id="status-grid">
+        <div><strong>Checking</strong><span>Local model</span></div>
+        <div><strong>Checking</strong><span>Knowledge index</span></div>
+        <div><strong>Checking</strong><span>Offline routing</span></div>
+      </div>
+    </section>
+
+    <section class="feature-grid" aria-label="Core features">
+      <a href="#assistant"><span>✦</span><h2>Grounded answers</h2><p>The AI turns local reference passages into a direct answer and shows the sources it used.</p></a>
+      <a href="/maps/"><span>⌖</span><h2>Incident-aware routes</h2><p>Plan a candidate route around user-entered exclusion zones, with highway, toll, and ferry preferences.</p></a>
+      <a href="/library/"><span>▤</span><h2>Original library</h2><p>Open the underlying offline archives whenever you want to verify or read the full material.</p></a>
+    </section>
+
+    <section class="safety" aria-labelledby="safety-title">
+      <strong id="safety-title">This is decision support, not an authority.</strong>
+      <p>The assistant cannot see live damage, radiation, weather, traffic, bridge condition, official evacuation orders, or roads changed after the stored map was built. A route is never guaranteed safe. Enter boundaries from a trusted source when possible, add an uncertainty buffer, and change plans when conditions on the ground disagree.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>AI for the End of the World · Costa</span>
+    <span>Raspberry Pi 5 + AI HAT+ 2</span>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>

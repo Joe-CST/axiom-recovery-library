@@ -1,0 +1,19 @@
+[Unit]
+Description=Offline Kiwix knowledge archive server
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/aifeow-kiwix-start
+Restart=on-failure
+RestartSec=5
+User=aifeow
+Group=aifeow
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadOnlyPaths=/srv/aifeow/library/kiwix /usr/share/aifeow-no-content
+
+[Install]
+WantedBy=multi-user.target

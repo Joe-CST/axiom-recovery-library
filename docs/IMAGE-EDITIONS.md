@@ -1,5 +1,9 @@
 # Image editions
 
+The [1 TB AI Edition preview](AI-EDITION.md) adds on-device chat and offline
+directions. It requires a Raspberry Pi 5, AI HAT+ 2, and 1 TB microSD card.
+The table below covers the three standard Axiom editions.
+
 All editions use the same portal, hotspot, map, manuals, and automatic setup.
 The difference is the number of large searchable archives downloaded after the
 first boot.
