@@ -141,13 +141,19 @@ confirm.
 2. Connect the Pi to your router with Ethernet.
 3. Connect stable power.
 4. Leave the Pi running. Do not unplug it during installation.
-5. The Pi creates the **Axiom** Wi-Fi network early in setup. The portal works
-   while content continues downloading.
+5. The Pi first installs its base packages over Ethernet, then creates the
+   **Axiom** Wi-Fi network. The portal works while the much longer knowledge
+   and map downloads continue.
 6. Installation is complete when `PREPPER_READY.txt` appears on the boot
    partition or the portal reports that the library is ready.
 
 Downloads resume after a reboot or connection loss. The 1 TB edition can take
 days on a slower connection.
+
+The map installer adjusts detail to available memory so low-memory boards do
+not run out of RAM: 2 GB systems use maximum zoom 13, 4 GB systems use maximum
+zoom 14, and systems with at least 6 GiB of total RAM use maximum zoom 15. Use
+an 8 GB Pi when maximum street-level detail is important.
 
 ## 5. Connect your phone
 

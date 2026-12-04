@@ -23,6 +23,11 @@ Recommended for the 256 GB edition.
 | Network | Cat6 Ethernet cable | [Search Amazon (paid link)](https://www.amazon.com/s?k=Cat6+Ethernet+cable&tag=jcostamz-20) |
 | Storage box | Small IP67 hard case with pick-and-pluck foam | [Search Amazon (paid link)](https://www.amazon.com/s?k=IP67+waterproof+hard+case+foam&tag=jcostamz-20) |
 
+A 2 GB Pi 4 remains supported, but the map installer automatically limits it
+to maximum zoom 13 to avoid exhausting memory. A 4 GB board uses maximum zoom
+14. For the maximum zoom 15 North America map, use a board with at least 6 GiB
+of total RAM (normally an 8 GB Pi).
+
 ## Premium build: maximum library
 
 Recommended for the 1 TB edition.

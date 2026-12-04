@@ -33,5 +33,7 @@ jobs:
             scripts/prepper-download-documents \
             scripts/prepper-build-catalog \
             tools/*.py
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
       - name: Confirm release version
         run: test "$(cat VERSION)" = "1.7.1"

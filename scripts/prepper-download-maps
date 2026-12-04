@@ -10,6 +10,8 @@ LOG=/var/log/prepper-library/maps-download.log
 FALLBACK_SOURCE=https://build.protomaps.com/20261012.pmtiles
 METADATA_URL=https://build-metadata.protomaps.dev/builds.json
 MINIMUM_FREE_BYTES=68719476736
+MAP_ATTEMPTS="${PREPPER_MAP_ATTEMPTS:-5}"
+MAP_RETRY_DELAY_SECONDS="${PREPPER_MAP_RETRY_DELAY_SECONDS:-60}"
 
 [[ ${EUID} -eq 0 ]] || { printf 'Run this downloader with sudo.\n' >&2; exit 1; }
 command -v pmtiles >/dev/null || { printf 'The pmtiles CLI is not installed.\n' >&2; exit 2; }
@@ -19,6 +21,41 @@ install -d -m 0755 "${DESTINATION}" /var/lib/prepper-library /var/log/prepper-li
 exec 9>/run/lock/prepper-download-maps.lock
 flock -n 9 || { printf 'Another offline-map download is already running.\n' >&2; exit 75; }
 exec > >(tee -a "${LOG}") 2>&1
+
+[[ "${MAP_ATTEMPTS}" =~ ^[1-9][0-9]*$ ]] || {
+  printf 'PREPPER_MAP_ATTEMPTS must be a positive integer.\n' >&2
+  exit 2
+}
+[[ "${MAP_RETRY_DELAY_SECONDS}" =~ ^[0-9]+$ ]] || {
+  printf 'PREPPER_MAP_RETRY_DELAY_SECONDS must be a non-negative integer.\n' >&2
+  exit 2
+}
+
+MEMORY_KIB="$(awk '/^MemTotal:/ { print $2; exit }' /proc/meminfo)"
+MAP_MAXZOOM="${PREPPER_MAP_MAXZOOM:-15}"
+MAP_DOWNLOAD_THREADS="${PREPPER_MAP_DOWNLOAD_THREADS:-6}"
+if [[ -z "${PREPPER_MAP_MAXZOOM:-}" ]]; then
+  if (( MEMORY_KIB < 3 * 1024 * 1024 )); then
+    MAP_MAXZOOM=13
+  elif (( MEMORY_KIB < 6 * 1024 * 1024 )); then
+    MAP_MAXZOOM=14
+  fi
+fi
+if [[ -z "${PREPPER_MAP_DOWNLOAD_THREADS:-}" ]]; then
+  if (( MEMORY_KIB < 3 * 1024 * 1024 )); then
+    MAP_DOWNLOAD_THREADS=2
+  elif (( MEMORY_KIB < 6 * 1024 * 1024 )); then
+    MAP_DOWNLOAD_THREADS=4
+  fi
+fi
+[[ "${MAP_MAXZOOM}" =~ ^[0-9]+$ ]] && (( MAP_MAXZOOM <= 15 )) || {
+  printf 'PREPPER_MAP_MAXZOOM must be an integer from 0 through 15.\n' >&2
+  exit 2
+}
+[[ "${MAP_DOWNLOAD_THREADS}" =~ ^[1-9][0-9]*$ ]] || {
+  printf 'PREPPER_MAP_DOWNLOAD_THREADS must be a positive integer.\n' >&2
+  exit 2
+}
 
 if [[ -s "${FINAL}" ]] && pmtiles verify "${FINAL}"; then
   printf 'Offline map archive is already complete: %s\n' "${FINAL}"
@@ -59,14 +96,37 @@ printf '\n[%s] Downloading offline North America vector map\n' "$(date --iso-860
 printf 'Coverage: United States, Canada, Mexico, Puerto Rico and U.S. territories\n'
 printf 'Source: %s\n' "${SOURCE_URL}"
 printf 'Destination: %s\n' "${FINAL}"
+printf 'Maximum zoom: %s; download threads: %s; memory: %.1f GiB\n' \
+  "${MAP_MAXZOOM}" "${MAP_DOWNLOAD_THREADS}" "$(awk -v kib="${MEMORY_KIB}" 'BEGIN { print kib / 1024 / 1024 }')"
 printf 'This is a large download. Keep Ethernet and power connected.\n\n'
 
-rm -f "${PART}"
-pmtiles extract "${SOURCE_URL}" "${PART}" \
-  --region="${REGION}" \
-  --maxzoom=15 \
-  --download-threads=6 \
-  --overfetch=0.05
+extract_complete=false
+last_extract_code=1
+for ((attempt = 1; attempt <= MAP_ATTEMPTS; attempt++)); do
+  rm -f "${PART}"
+  printf '[%s] Map extraction attempt %s of %s\n' \
+    "$(date --iso-8601=seconds)" "${attempt}" "${MAP_ATTEMPTS}"
+  if pmtiles extract "${SOURCE_URL}" "${PART}" \
+      --region="${REGION}" \
+      --maxzoom="${MAP_MAXZOOM}" \
+      --download-threads="${MAP_DOWNLOAD_THREADS}" \
+      --overfetch=0; then
+    extract_complete=true
+    break
+  else
+    last_extract_code=$?
+  fi
+  if (( attempt < MAP_ATTEMPTS )); then
+    delay=$((MAP_RETRY_DELAY_SECONDS * attempt))
+    printf 'Map extraction failed with exit code %s; retrying in %s seconds.\n' \
+      "${last_extract_code}" "${delay}" >&2
+    sleep "${delay}"
+  fi
+done
+if [[ "${extract_complete}" != true ]]; then
+  printf 'Map extraction failed after %s attempts.\n' "${MAP_ATTEMPTS}" >&2
+  exit "${last_extract_code}"
+fi
 pmtiles verify "${PART}"
 mv -f "${PART}" "${FINAL}"
 chmod 0644 "${FINAL}"

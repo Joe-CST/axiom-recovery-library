@@ -93,8 +93,11 @@ def main() -> int:
         cmdline = fat.readtext("cmdline.txt")
         assert "rootdelay=10" in cmdline.split(), "boot-device delay is missing"
         service = fat.readtext("prepper-autoinstall/prepper-autoinstall.service")
-        assert "After=network-online.target cloud-final.service" in service, (
-            "autoinstall service does not wait for cloud-final"
+        assert "After=network-online.target" in service, (
+            "autoinstall service does not wait for the network"
+        )
+        assert "cloud-final.service" not in service, (
+            "autoinstall service creates a multi-user ordering cycle"
         )
         with ZipFile(io.BytesIO(embedded_zip)) as archive:
             installer = archive.read("prepper-pi4-image/install.sh").decode()
@@ -123,6 +126,12 @@ def main() -> int:
             assert "prepper-build-catalog" in installer, "search catalog builder is missing"
             assert "prepper-content-download.service" in installer, (
                 "persistent content download service is not enabled"
+            )
+            assert '"${PREPPER_AUTOINSTALL:-false}" == true' in installer, (
+                "installer does not prevent the autoinstall content-service race"
+            )
+            assert "disable --now prepper-content-download.service" in installer, (
+                "installer does not stop the competing content service"
             )
             service = archive.read(
                 "prepper-pi4-image/systemd/prepper-content-download.service"
@@ -153,7 +162,13 @@ def main() -> int:
                 "prepper-pi4-image/scripts/prepper-download-maps"
             ).decode()
             assert "build.protomaps.com" in map_downloader, "map source is missing"
-            assert "--maxzoom=15" in map_downloader, "street-level map detail is missing"
+            for zoom in ("MAP_MAXZOOM=13", "MAP_MAXZOOM=14"):
+                assert zoom in map_downloader, f"low-memory map tuning is missing: {zoom}"
+            assert '--maxzoom="${MAP_MAXZOOM}"' in map_downloader, (
+                "map downloader does not apply the memory-aware zoom"
+            )
+            assert "--overfetch=0" in map_downloader, "map downloader still overfetches large ranges"
+            assert "MAP_ATTEMPTS" in map_downloader, "map extraction retry loop is missing"
             healthcheck = archive.read(
                 "prepper-pi4-image/scripts/prepper-healthcheck"
             ).decode()
@@ -206,9 +221,17 @@ def main() -> int:
             autoinstall = archive.read(
                 "prepper-pi4-image/autoinstall/prepper-autoinstall.sh"
             ).decode()
+            assert 'PREPPER_AUTOINSTALL=true bash "${BUILDER_DIR}/install.sh"' in autoinstall, (
+                "autoinstall does not claim ownership of the content downloader"
+            )
             assert '/usr/local/sbin/prepper-download-all "${CONTENT_PROFILE}"' in autoinstall, (
                 "autoinstall does not use the shared content orchestrator"
             )
+            kiwix_manifest = archive.read(
+                "prepper-pi4-image/content/kiwix-manifest.csv"
+            ).decode()
+            assert ",wikem," not in kiwix_manifest, "retired WikiEM archive is still required"
+            assert ",medicine," in kiwix_manifest, "medical Wikipedia archive is missing"
             for portal_file in ("guide.html", "library.html", "library.js", "costa-logo.png"):
                 assert f"prepper-pi4-image/assets/portal/{portal_file}" in archive.namelist(), (
                     f"mobile portal asset is missing: {portal_file}"

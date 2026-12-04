@@ -75,7 +75,7 @@ with ZipFile(archive) as bundle:
 PY
 
 install -m 0600 "${PAYLOAD_DIR}/prepper-config.env" "${BUILDER_DIR}/config.env"
-bash "${BUILDER_DIR}/install.sh"
+PREPPER_AUTOINSTALL=true bash "${BUILDER_DIR}/install.sh"
 
 /usr/local/sbin/prepper-download-all "${CONTENT_PROFILE}"
 /usr/local/sbin/prepper-firstboot

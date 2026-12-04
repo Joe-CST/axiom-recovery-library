@@ -151,16 +151,25 @@ def download(url: str, target: Path) -> None:
         "30",
         "--max-time",
         "120",
-        "--user-agent",
-        USER_AGENT,
         "--output",
         str(target),
     ]
+    curl_with_user_agent = [*curl, "--user-agent", USER_AGENT]
     if target.exists() and target.stat().st_size:
-        resumed = subprocess.run([*curl, "--continue-at", "-", url], check=False)
+        resumed = subprocess.run(
+            [*curl_with_user_agent, "--continue-at", "-", url], check=False
+        )
         if resumed.returncode == 0:
             return
         target.unlink(missing_ok=True)
+    downloaded = subprocess.run([*curl_with_user_agent, url], check=False)
+    if downloaded.returncode == 0:
+        return
+
+    # Akamai currently rejects Mozilla-like user agents for some NRC PDFs while
+    # accepting curl's native identity. Retry one clean, unsegmented transfer
+    # without overriding curl's user agent before giving up.
+    target.unlink(missing_ok=True)
     subprocess.run([*curl, url], check=True)
 
 
