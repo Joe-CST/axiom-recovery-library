@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0-alpha.4
+
+- Fixed a first-boot error when Hailo reports a successful model download and then closes the HTTP transfer early. The installer confirms the model is listed and generates a test reply on the HAT before marking setup complete.
+
 ## 1.8.0-alpha.3
 
 - Added offline landmark lookup shared by chat and the map and named routes with follow-up preferences.
