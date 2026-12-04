@@ -91,7 +91,14 @@ def main() -> int:
             f"image does not use {args.expected_profile} content profile"
         )
         cmdline = fat.readtext("cmdline.txt")
+        assert len(cmdline.splitlines()) == 1, "Raspberry Pi boot arguments must be on one line"
+        with args.image.open("rb") as stream:
+            mbr = stream.read(512)
+        disk_id = struct.unpack_from("<I", mbr, 440)[0]
+        assert mbr[466] == 0x83, "second partition is not a Linux partition"
+        assert f"root=PARTUUID={disk_id:08x}-02" in cmdline.split(), "root partition ID does not match the image"
         assert "rootdelay=10" in cmdline.split(), "boot-device delay is missing"
+        assert "systemd.mask=userconfig.service" in cmdline.split(), "legacy account setup is still enabled"
         service = fat.readtext("prepper-autoinstall/prepper-autoinstall.service")
         assert "After=network-online.target" in service, (
             "autoinstall service does not wait for the network"
@@ -101,6 +108,16 @@ def main() -> int:
         )
         with ZipFile(io.BytesIO(embedded_zip)) as archive:
             installer = archive.read("prepper-pi4-image/install.sh").decode()
+            assert "getent passwd prepper" in installer, "cloud-init account check is missing"
+            assert installer.index("prepper-smart-devices.conf") < installer.index("prepper_apt_install"), (
+                "SMART guard must be in place before installing packages"
+            )
+            smart_guard = archive.read("prepper-pi4-image/scripts/prepper-smart-devices.conf")
+            assert b"ExecCondition=/usr/local/sbin/prepper-smart-check" in smart_guard
+            smart_check = archive.read("prepper-pi4-image/scripts/prepper-smart-check.sh")
+            assert b"17) exit 1" in smart_check and b"*) exit 255" in smart_check
+            apt_helper = archive.read("prepper-pi4-image/scripts/prepper-apt.sh")
+            assert b"set-ntp true" in apt_helper and b"--error-on=any" in apt_helper
             assert "Raspberry Pi 3 Model B" in installer, "Pi 3 support is missing"
             assert "Raspberry Pi 4 Model B" in installer, "Pi 4 support is missing"
             assert "Raspberry Pi 5 Model B" in installer, "Pi 5 support is missing"
@@ -147,9 +164,10 @@ def main() -> int:
             ).decode()
             for profile in ("sd256", "sd512", "full"):
                 assert profile in orchestrator, f"content profile is missing: {profile}"
-            assert "PREPPER_RESERVE_GIB=24" in orchestrator, "256 GB reserve is missing"
-            assert "PREPPER_RESERVE_GIB=48" in orchestrator, "512 GB reserve is missing"
-            assert "PREPPER_RESERVE_GIB=80" in orchestrator, "1 TB reserve is missing"
+            for case, reserve in (("core|sd256", 24), ("sd512", 48), ("full", 80)):
+                assert f"{case}) default_reserve={reserve} ;;" in orchestrator, (
+                    f"{case} is missing its {reserve} GiB default reserve"
+                )
             kiwix_start = archive.read(
                 "prepper-pi4-image/scripts/prepper-kiwix-start"
             ).decode()

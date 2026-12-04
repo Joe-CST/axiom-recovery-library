@@ -106,6 +106,9 @@ def write_payload(
         cmdline = fat.readtext("cmdline.txt").strip()
         if "rootdelay=" not in cmdline:
             cmdline = f"{cmdline} rootdelay=10"
+        # Cloud-init provisions the prepper account for both image editions.
+        if "systemd.mask=userconfig.service" not in cmdline.split():
+            cmdline = f"{cmdline} systemd.mask=userconfig.service"
 
         files = {
             "cmdline.txt": f"{cmdline}\n".encode("ascii"),

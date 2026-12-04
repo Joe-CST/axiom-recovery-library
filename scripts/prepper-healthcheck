@@ -6,6 +6,10 @@ TMP="${OUT}.tmp"
 CATALOG=/usr/share/prepper-portal/catalog.json
 PROGRESS=/var/lib/prepper-library/content-progress.json
 CONFIG=/etc/prepper-library/config.env
+VERSION=1.7.1
+if [[ -r /etc/prepper-library/version ]]; then
+  VERSION=$(</etc/prepper-library/version)
+fi
 HOTSPOT_IP=10.10.10.1
 if [[ -r "${CONFIG}" ]]; then
   # shellcheck disable=SC1090
@@ -111,7 +115,7 @@ service_state() {
 
 cat >"${TMP}" <<EOF
 {
-  "version": "1.7.1",
+  "version": $(jq -Rn --arg value "${VERSION}" '$value'),
   "generated": "$(date --iso-8601=seconds)",
   "hostname": "$(hostname)",
   "hotspot": "${HOTSPOT_STATE}",

@@ -42,6 +42,14 @@ fi
 ARCH="$(dpkg --print-architecture)"
 [[ "${ARCH}" == "arm64" ]] || die "Install the 64-bit Raspberry Pi OS image (detected ${ARCH})."
 
+if [[ "${PREPPER_AUTOINSTALL:-false}" == true ]]; then
+  getent passwd prepper >/dev/null || die "Cloud-init did not create the prepper account. Check the cloud-init logs before retrying."
+  install -Dm 0755 "${PROJECT_DIR}/scripts/prepper-smart-check.sh" /usr/local/sbin/prepper-smart-check
+  install -Dm 0644 "${PROJECT_DIR}/scripts/prepper-smart-devices.conf" \
+    /etc/systemd/system/smartmontools.service.d/20-axiom-smart-devices.conf
+  systemctl daemon-reload
+fi
+
 export DEBIAN_FRONTEND=noninteractive
 # shellcheck source=scripts/prepper-apt.sh
 source "${PROJECT_DIR}/scripts/prepper-apt.sh"

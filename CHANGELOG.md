@@ -24,8 +24,10 @@
 - Included the installer resume and map-download fixes listed below in the AI image.
 - Preserved the three standard v1.7.1 downloads as the stable release.
 
-## Unreleased
+## 1.7.2
 
+- Enabled network clock synchronization and required a fresh, signed package index before installing packages.
+- Let cloud-init create the local account and made optional SMART monitoring skip systems with no compatible drive.
 - Removed the `cloud-final.service` ordering dependency that prevented the
   automatic installer from resuming after a reboot.
 - Prevented the persistent content service and the automatic installer from

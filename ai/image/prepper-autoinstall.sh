@@ -19,11 +19,6 @@ grep -aq 'Raspberry Pi 5 Model B' /proc/device-tree/model
 [[ $(dpkg --print-architecture) == arm64 ]]
 source /etc/os-release
 [[ $VERSION_CODENAME == trixie ]]
-if ! getent passwd prepper >/dev/null; then
-  printf 'Cloud-init did not create the prepper account. Check the cloud-init logs before retrying.\n' >&2
-  false
-fi
-
 # Wait for Raspberry Pi OS to expand the filesystem after the flash.
 for attempt in {1..90}; do
   bytes=$(df -B1 --output=size / | tail -n 1)
@@ -43,10 +38,6 @@ with ZipFile(sys.argv[1]) as bundle:
     bundle.extractall("/opt")
 PY
   install -m 0600 "$payload/prepper-config.env" "$builder/config.env"
-  install -Dm 0755 "$builder/ai/image/smart-check.sh" /usr/local/sbin/prepper-smart-check
-  install -Dm 0644 "$builder/ai/image/smart-devices.conf" \
-    /etc/systemd/system/smartmontools.service.d/20-axiom-smart-devices.conf
-  systemctl daemon-reload
   PREPPER_AUTOINSTALL=true bash "$builder/install.sh"
   /usr/local/sbin/prepper-firstboot
   touch "$state/base-installed"
