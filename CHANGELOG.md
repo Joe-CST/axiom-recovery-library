@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Removed the `cloud-final.service` ordering dependency that prevented the
+  automatic installer from resuming after a reboot.
+- Prevented the persistent content service and the automatic installer from
+  running the same download orchestration at the same time.
+- Made North America map extraction memory-aware, reduced range-request
+  overfetch, and added bounded retries for interrupted upstream transfers.
+- Removed the retired WikiEM archive from the required Kiwix plan while
+  retaining the current medical collections.
+- Replaced the NRC manual link with the script-friendly official NRC document
+  endpoint.
+- Clarified when the Axiom hotspot becomes available during first boot.
+
 ## 1.7.1 — 2026-10-14
 
 - Added automatic hotspot and portal recovery checks that test the actual

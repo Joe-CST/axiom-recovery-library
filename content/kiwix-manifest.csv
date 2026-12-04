@@ -1,5 +1,4 @@
 profile,required,collection,base_url,pattern,description
-core|full,true,wikem,https://download.kiwix.org/zim/other/,wikem_en_all_maxi_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Emergency medicine reference for trained users
 core|full,true,field-medicine,https://download.kiwix.org/zim/other/,zimgit-medicine_en_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Curated offline field medicine collection
 core|full,true,field-water,https://download.kiwix.org/zim/other/,zimgit-water_en_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Curated water treatment and supply collection
 core|full,true,field-food,https://download.kiwix.org/zim/other/,zimgit-food-preparation_en_[0-9]{4}-[0-9]{2}[a-z]?\.zim,Curated food preparation and preservation collection

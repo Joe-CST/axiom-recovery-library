@@ -143,7 +143,15 @@ systemctl daemon-reload
 systemctl enable NetworkManager nginx avahi-daemon ssh
 systemctl enable prepper-firstboot.service prepper-kiwix.service
 systemctl enable prepper-healthcheck.timer
-systemctl enable prepper-content-download.service
+if [[ "${PREPPER_AUTOINSTALL:-false}" == true ]]; then
+  # The outer autoinstall service owns prepper-download-all until the image is
+  # ready. Stopping and disabling the generic content service here also makes
+  # upgrades from older images safe: only one process can report installation
+  # progress or failure after a reboot.
+  systemctl disable --now prepper-content-download.service
+else
+  systemctl enable prepper-content-download.service
+fi
 systemctl restart NetworkManager nginx avahi-daemon ssh
 
 hotspot_ready=false
@@ -183,5 +191,7 @@ printf '\nInstallation complete.\n'
 printf 'Hotspot: %s\n' "${HOTSPOT_SSID}"
 printf 'Portal:  http://%s or http://%s.local\n' "${HOTSPOT_ADDRESS%/*}" "${BOX_HOSTNAME}"
 printf 'Content downloads resume automatically after reboot.\n'
-printf 'To start now: sudo systemctl start --no-block prepper-content-download.service\n'
+if [[ "${PREPPER_AUTOINSTALL:-false}" != true ]]; then
+  printf 'To start now: sudo systemctl start --no-block prepper-content-download.service\n'
+fi
 printf 'Progress: http://%s or sudo prepper-healthcheck\n' "${HOTSPOT_ADDRESS%/*}"
