@@ -55,6 +55,11 @@ failed() {
 }
 trap failed ERR
 
+CURRENT_STAGE=landmarks
+CURRENT_LABEL='Downloading the offline place catalog'
+write_state downloading "${CURRENT_STAGE}" "${CURRENT_LABEL}"
+/usr/local/sbin/prepper-download-landmarks
+
 CURRENT_STAGE=manuals
 CURRENT_LABEL='Downloading lifesaving and practical manuals'
 write_state downloading "${CURRENT_STAGE}" "${CURRENT_LABEL}"

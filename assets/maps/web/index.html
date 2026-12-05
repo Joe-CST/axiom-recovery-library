@@ -19,6 +19,7 @@
         <span>United States, Canada, Mexico, Puerto Rico and U.S. territories</span>
       </div>
     </div>
+    <button id="places-button" type="button" aria-haspopup="dialog">Find</button>
     <button id="about-button" type="button" aria-haspopup="dialog">About</button>
   </header>
 
@@ -54,6 +55,17 @@
     <p>Map data © OpenStreetMap contributors. Basemap © Protomaps. The map remains usable when the Pi has no internet connection.</p>
     <p>Tap a point to see its latitude and longitude. Drag to move and pinch to zoom.</p>
     <button id="close-about" type="button">Close</button>
+  </dialog>
+
+  <dialog id="places-dialog" aria-labelledby="places-title">
+    <h2 id="places-title">Find an offline place</h2>
+    <form id="places-form" class="coordinate-form" role="search">
+      <label for="places-query"><span>Name, city, state or Puerto Rico</span></label>
+      <input id="places-query" type="search" enterkeyhint="search" maxlength="180" required>
+      <button type="submit">Search</button>
+    </form>
+    <ul id="places-results" aria-live="polite"></ul>
+    <form method="dialog"><button>Close</button></form>
   </dialog>
 
   <script src="./vendor/pmtiles.js"></script>

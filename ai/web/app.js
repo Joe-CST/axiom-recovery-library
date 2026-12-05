@@ -9,6 +9,7 @@
   const statusGrid = document.getElementById('status-grid');
   const history = [];
   let lastRoute = null;
+  let landmarkPrompt;
   const plannerPage = document.querySelector('.nav-links a:last-child').href;
 
   const addMessage = (role, text, sources = [], warnings = [], route = null, places = []) => {
@@ -43,7 +44,7 @@
           archive.search = '';
           archive.hash = '';
           strong.href = archive.toString();
-        } else if (source.url?.startsWith('/manuals/')) {
+        } else if (source.url?.startsWith('/manuals/') || source.url?.startsWith('/planner/?place=')) {
           strong.href = source.url;
         }
         const path = document.createElement('span');
@@ -70,7 +71,7 @@
       const url = new URL(plannerPage);
       url.searchParams.set('place', place.id);
       link.href = url.href;
-      link.textContent = `Show ${place.name} on the offline map`;
+      link.textContent = `Show ${place.name} · ${place.region} on the offline map`;
       article.append(link);
     }
     conversation.append(article);
@@ -95,7 +96,10 @@
     fetch(`/api/landmarks?id=${encodeURIComponent(landmark)}`)
       .then((response) => response.json())
       .then(({ places }) => {
-        if (places[0] && !question.value) question.value = `Tell me about ${places[0].name}.`;
+        if (places[0] && !question.value) {
+          landmarkPrompt = `Tell me about ${places[0].name}.`;
+          question.value = landmarkPrompt;
+        }
       })
       .catch(() => {});
   }
@@ -111,7 +115,8 @@
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message, history: history.slice(-6), last_route: lastRoute }),
+        body: JSON.stringify({ message, history: history.slice(-6), last_route: lastRoute,
+          landmark_id: message === landmarkPrompt ? landmark : undefined }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
@@ -148,6 +153,9 @@
         metric(String(payload.knowledge_chunks), 'Indexed knowledge passages', payload.knowledge_chunks ? 'ok' : 'attention'),
         metric(payload.router_ready ? 'Ready' : 'Needs setup', 'Offline routing', payload.router_ready ? 'ok' : 'attention'),
       );
+      if (payload.landmarks?.catalog_ready) {
+        statusGrid.append(metric(payload.landmarks.count?.toLocaleString() || 'Ready', 'Offline places', 'ok'));
+      }
     })
     .catch(() => {
       aiState.textContent = 'Local service starting';

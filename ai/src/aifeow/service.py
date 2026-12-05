@@ -2,17 +2,18 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 from urllib.error import URLError
-from urllib.parse import parse_qs, quote, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlencode, urlparse
 
 from . import __version__
 from .config import Settings
 from .incidents import Incident, IncidentStore
-from .landmarks import BY_ID, find_landmarks
+from .landmarks import Landmark, LandmarkCatalog
 from .llm import HailoOllamaClient, ModelUnavailable
-from .navigation import ROUTE_INTENT, parse_route_request, place_request, route_preferences
+from .navigation import PLACE_DETAIL, ROUTE_INTENT, parse_route_request, place_request, route_preferences
 from .prompts import build_messages
 from .retrieval import KiwixClient, KnowledgeIndex, SearchHit, retrieval_queries
 from .routing import RoutingUnavailable, ValhallaClient
@@ -30,6 +31,8 @@ def reply(answer: str, **fields) -> dict:
 
 
 class Application:
+    landmarks = LandmarkCatalog()
+
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self.index = KnowledgeIndex(settings.index_path)
@@ -37,6 +40,7 @@ class Application:
         self.llm = HailoOllamaClient(settings.llm_url, settings.model)
         self.kiwix = KiwixClient(settings.kiwix_url)
         self.router = ValhallaClient(settings.router_url)
+        self.landmarks = LandmarkCatalog(settings.landmark_path)
 
     def close(self) -> None:
         self.index.close()
@@ -51,6 +55,7 @@ class Application:
             "available_models": models,
             "router_ready": self.router.health(),
             "knowledge_chunks": self.index.count(),
+            "landmarks": self.landmarks.summary(),
             "incidents": len(self.incidents.list()),
             "offline": True,
         }
@@ -88,7 +93,7 @@ class Application:
         has_previous_plan = isinstance(last_route, dict) and {"origin", "destination"} <= last_route.keys()
         if explicit_route is None and has_previous_plan and ROUTE_EXPLANATION.search(question):
             explicit_route = last_route
-        route_request = explicit_route if isinstance(explicit_route, dict) else parse_route_request(question)
+        route_request = explicit_route if isinstance(explicit_route, dict) else parse_route_request(question, self.landmarks)
         if not route_request and has_previous_plan and ROUTE_FOLLOWUP.search(question):
             route_request = route_preferences(question, last_route)
         route: dict[str, Any] | None = None
@@ -111,23 +116,32 @@ class Application:
                     route=route, warnings=route["warnings"],
                 )
 
-        is_lookup, place = place_request(question)
-        if route is None and is_lookup:
-            if place:
-                return reply(
-                    f"{place.name} is in {place.region} ({place.latitude:.5f}, {place.longitude:.5f}).",
-                    places=[place.public()],
-                )
-            return reply("I couldn’t match that name in the offline landmark directory. Try a longer landmark name or enter its coordinates on the map.")
         if route is None and (ROUTE_INTENT.search(question) or ROUTE_FOLLOWUP.search(question) or ROUTE_EXPLANATION.search(question)):
             return reply(
-                "Give me both a start and destination as known landmarks or latitude/longitude pairs. "
-                "For example, “Walk from the Lincoln Memorial to the White House.”"
+                "Give me a start and destination with city and state, or enter their latitude and longitude. "
+                "If several places share a name, choose the correct one in the route planner."
             )
+
+        selected_id = payload.get("landmark_id")
+        selected = self.landmarks.get(selected_id[:180]) if isinstance(selected_id, str) and route is None else None
+        is_lookup, places = (False, [])
+        if route is None:
+            is_lookup, places = (True, [selected]) if selected else place_request(question, self.landmarks)
+        place = None
+        if route is None and is_lookup:
+            if not places:
+                return reply("I couldn’t find that place. Try its full name with a city and state, or use coordinates on the map.")
+            if len(places) > 1:
+                return reply("Several places match that name. Add the city or state, or open a match on the map.",
+                             places=[item.public() for item in places])
+            place = places[0]
+            if not selected and not PLACE_DETAIL.match(question):
+                return self.landmark_reply(place)
 
         all_hits: list[SearchHit] = []
         if route is None:
-            manual_query, archive_queries = retrieval_queries(question, history)
+            search_question = f"{place.name}, {place.region}" if place else question
+            manual_query, archive_queries = retrieval_queries(search_question, history)
             hits = self.index.search(manual_query, limit=8)
             kiwix_hits = []
             for query in archive_queries:
@@ -139,6 +153,8 @@ class Application:
                     break
             # Include both sources of evidence within the model's context.
             all_hits = hits[:3] + kiwix_hits + hits[3:]
+        if place:
+            all_hits.insert(0, SearchHit(f"landmark:{place.id}", place.name, self.landmark_details(place)))
         if route is None and not all_hits:
             return reply("I couldn't find enough evidence in the installed library. Try a more specific question or open the library directly.")
         route_context = None
@@ -153,7 +169,12 @@ class Application:
             history=history,
             max_context_chars=self.settings.max_context_chars,
         )
-        answer = self.llm.chat(messages)
+        try:
+            answer = self.llm.chat(messages)
+        except ModelUnavailable:
+            if place:
+                return self.landmark_reply(place)
+            raise
         return {
             "answer": answer,
             "sources": [
@@ -163,10 +184,28 @@ class Application:
             ],
             "route": route,
             "warnings": route["warnings"] if route else [],
+            "places": [place.public()] if place else [],
         }
 
     @staticmethod
+    def landmark_details(place: Landmark) -> str:
+        text = f"{place.name} is in {place.region} ({place.latitude:.5f}, {place.longitude:.5f})."
+        if place.category:
+            text += f" It is listed as {place.category}."
+        if place.status:
+            text += f" The catalog marks it as {place.status}."
+        if place.source:
+            text += f" Coordinates from {place.source}."
+        return text
+
+    @classmethod
+    def landmark_reply(cls, place: Landmark) -> dict:
+        return reply(cls.landmark_details(place), places=[place.public()])
+
+    @staticmethod
     def source_link(hit: SearchHit) -> str:
+        if hit.source.startswith("landmark:"):
+            return "/planner/?" + urlencode({"place": hit.source.removeprefix("landmark:")})
         parsed = urlparse(hit.source)
         if parsed.hostname in {"127.0.0.1", "localhost", "::1"} and parsed.path.startswith("/content/"):
             # Axiom exposes its original Kiwix viewer on port 8080.
@@ -213,14 +252,7 @@ class ApiHandler(BaseHTTPRequestHandler):
             self._json(200, self.app.incidents.feature_collection())
             return
         if path == "/api/landmarks":
-            args = parse_qs(parsed.query)
-            landmark_id = args.get("id", [""])[0]
-            if landmark_id:
-                place = BY_ID.get(landmark_id)
-                self._json(200 if place else 404, {"places": [place.public()] if place else []})
-            else:
-                query = args.get("q", [""])[0][:180]
-                self._json(200, {"places": [place.public() for place in find_landmarks(query)]})
+            self._json(*self.app.landmarks.response(parse_qs(parsed.query), planner=True))
             return
         self._json(404, {"error": "Not found"})
 
@@ -245,6 +277,8 @@ class ApiHandler(BaseHTTPRequestHandler):
             self._json(503, {"error": str(error)})
         except RoutingUnavailable as error:
             self._json(503, {"error": str(error)})
+        except sqlite3.Error:
+            self._json(503, {"error": "The local index could not finish the lookup. Try a more specific name."})
         except Exception as error:  # keep malformed local data from killing the service
             self._json(500, {"error": f"Local service error: {error}"})
 

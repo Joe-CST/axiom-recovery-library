@@ -101,9 +101,12 @@ for script in \
   prepper-download-kiwix prepper-download-documents prepper-download-all \
   prepper-build-catalog prepper-reindex \
   prepper-download-maps prepper-kiwix-start prepper-healthcheck \
-  prepper-firstboot prepper-prepare-image; do
+  prepper-firstboot prepper-prepare-image prepper-download-landmarks prepper-landmarks-serve; do
   install -m 0755 "${PROJECT_DIR}/scripts/${script}" "/usr/local/sbin/${script}"
 done
+install -m 0644 "${PROJECT_DIR}/ai/src/aifeow/landmarks.py" /opt/prepper-library/landmarks.py
+install -d -m 0755 /opt/prepper-library/landmark-release
+cp -a "${PROJECT_DIR}/content/landmarks/." /opt/prepper-library/landmark-release/
 
 install -m 0644 "${PROJECT_DIR}/nginx/prepper-library.conf" /etc/nginx/sites-available/prepper-library
 ln -sfn /etc/nginx/sites-available/prepper-library /etc/nginx/sites-enabled/prepper-library
@@ -151,6 +154,7 @@ nmcli connection modify prepper-hotspot \
 systemctl daemon-reload
 systemctl enable NetworkManager nginx avahi-daemon ssh
 systemctl enable prepper-firstboot.service prepper-kiwix.service
+systemctl enable prepper-landmarks.service
 systemctl enable prepper-healthcheck.timer
 if [[ "${PREPPER_AUTOINSTALL:-false}" == true ]]; then
   # The outer autoinstall service owns prepper-download-all until the image is
@@ -161,7 +165,7 @@ if [[ "${PREPPER_AUTOINSTALL:-false}" == true ]]; then
 else
   systemctl enable prepper-content-download.service
 fi
-systemctl restart NetworkManager nginx avahi-daemon ssh
+systemctl restart NetworkManager nginx avahi-daemon ssh prepper-landmarks.service
 
 hotspot_ready=false
 for _attempt in $(seq 1 30); do

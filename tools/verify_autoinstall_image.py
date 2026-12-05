@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import io
+import json
 import struct
 import sys
 from pathlib import Path
@@ -140,6 +141,18 @@ def main() -> int:
             assert "openssh-server" in installer, "OpenSSH server package is missing"
             assert "prepper-download-maps" in installer, "offline map installer is missing"
             assert "prepper-download-all" in installer, "shared content orchestrator is missing"
+            for component in ("prepper-landmarks-serve", "prepper-download-landmarks", "prepper-landmarks.service"):
+                assert component in installer, f"place catalog setup is missing: {component}"
+            manifest = json.loads(archive.read("prepper-pi4-image/content/landmarks/landmarks-release.json"))
+            assert manifest["bytes"] > 9 * 1024**3 and len(manifest["parts"]) == 5
+            assert sum(part["bytes"] for part in manifest["parts"]) == manifest["bytes"]
+            assert all(part["size"] < 2 * 1024**3 for part in manifest["parts"])
+            for path in (
+                "ai/src/aifeow/landmarks.py", "content/landmarks/coverage.json",
+                "content/landmarks/licenses/CC-BY-4.0.txt", "scripts/prepper-download-landmarks",
+                "scripts/prepper-landmarks-serve", "systemd/prepper-landmarks.service",
+            ):
+                assert "prepper-pi4-image/" + path in archive.namelist(), f"place catalog payload missing: {path}"
             assert "prepper-build-catalog" in installer, "search catalog builder is missing"
             assert "prepper-content-download.service" in installer, (
                 "persistent content download service is not enabled"
@@ -163,6 +176,7 @@ def main() -> int:
                 "prepper-pi4-image/scripts/prepper-download-all"
             ).decode()
             for profile in ("sd256", "sd512", "full"):
+                assert "prepper-download-landmarks" in orchestrator, "place catalog does not install automatically"
                 assert profile in orchestrator, f"content profile is missing: {profile}"
             for case, reserve in (("core|sd256", 24), ("sd512", 48), ("full", 80)):
                 assert f"{case}) default_reserve={reserve} ;;" in orchestrator, (

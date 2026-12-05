@@ -222,6 +222,57 @@
     updateUrl();
   });
 
+  const placeSearch = document.getElementById('place-search');
+  if (placeSearch) {
+    const placeForm = document.getElementById('place-search-form');
+    const placeResults = document.getElementById('place-results');
+    const placeButton = placeForm.querySelector('button');
+    let placeMap = '/maps/';
+    fetch('/api/landmarks?meta=1', { cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .then((catalog) => {
+        if (!catalog?.catalog_ready) return;
+        if (catalog.planner) placeMap = '/planner/';
+        document.getElementById('place-coverage').textContent = catalog.count
+          ? `${catalog.count.toLocaleString()} places in the United States and Puerto Rico`
+          : 'United States and Puerto Rico';
+        placeSearch.hidden = false;
+      })
+      .catch(() => {});
+
+    placeForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const query = document.getElementById('place-query').value.trim();
+      if (!query) return;
+      placeButton.disabled = true;
+      placeResults.textContent = 'Searching the offline place catalog…';
+      try {
+        const response = await fetch(`/api/landmarks?${new URLSearchParams({ q: query })}`);
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || 'Place lookup is unavailable.');
+        if (!payload.places.length) {
+          placeResults.textContent = 'No matching places. Try the full name with a city or state.';
+          return;
+        }
+        const list = document.createElement('ul');
+        for (const place of payload.places) {
+          const row = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = `${placeMap}?${new URLSearchParams({ place: place.id })}`;
+          link.textContent = `${place.name} · ${place.region}`;
+          row.append(link);
+          if (place.category) row.append(` · ${place.category}`);
+          list.append(row);
+        }
+        placeResults.replaceChildren(list);
+      } catch (error) {
+        placeResults.textContent = error.message;
+      } finally {
+        placeButton.disabled = false;
+      }
+    });
+  }
+
   fetch('/catalog.json', { cache: 'no-store' })
     .then((response) => {
       if (!response.ok) throw new Error(`Catalog returned HTTP ${response.status}`);

@@ -30,6 +30,16 @@
       </div>
     </header>
 
+    <section id="place-search" class="search-panel" aria-labelledby="place-search-title" hidden>
+      <h2 id="place-search-title">Find an offline place</h2>
+      <p id="place-coverage"></p>
+      <form id="place-search-form" class="search-row" role="search">
+        <label for="place-query">Place name, city, or state</label>
+        <input id="place-query" type="search" enterkeyhint="search" maxlength="180" placeholder="Example: Museo de Arte, San Juan, PR" required>
+        <button type="submit">Find</button>
+      </form>
+      <div id="place-results" aria-live="polite"></div>
+    </section>
     <section class="search-panel" aria-label="Search and filter library">
       <form id="catalog-search" class="search-row" role="search">
         <label for="search-input">Search knowledge catalog</label>

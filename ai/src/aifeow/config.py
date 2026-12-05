@@ -17,6 +17,7 @@ class Settings:
     kiwix_url: str = "http://127.0.0.1:8080"
     router_url: str = "http://127.0.0.1:8002"
     max_context_chars: int = 18_000
+    landmark_path: Path = Path("/srv/aifeow/landmarks/landmarks.sqlite")
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -33,4 +34,5 @@ class Settings:
             max_context_chars=int(
                 os.getenv("AIFEOW_MAX_CONTEXT_CHARS", str(cls.max_context_chars))
             ),
+            landmark_path=Path(os.getenv("AIFEOW_LANDMARKS", str(cls.landmark_path))),
         )

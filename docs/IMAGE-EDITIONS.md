@@ -17,7 +17,7 @@ first boot.
 | United States, Puerto Rico, Mexico, Canada, Alaska, Hawaii, and territory maps | ✅ | ✅ | ✅ |
 | 54 practical manuals | ✅ | ✅ | ✅ |
 | Full illustrated English Wikipedia | ✅ | ✅ | ✅ |
-| WikEM, medicine, MedlinePlus, CDC, Ready.gov, and field references | ✅ | ✅ | ✅ |
+| Medicine, MedlinePlus, CDC, Ready.gov, and field references | ✅ | ✅ | ✅ |
 | Appropedia, Energypedia, Gardenology, and CD3WD | ✅ | ✅ | ✅ |
 | iFixit, repair, electronics, engineering, mechanics, and woodworking | ✅ | ✅ | ✅ |
 | Army publications and open textbooks | ✅ | ✅ | ✅ |
@@ -28,7 +28,8 @@ first boot.
 | Khan Academy | ❌ | ❌ | ✅ |
 | Project Gutenberg | ❌ | ❌ | ✅ |
 | Planned Kiwix archives | ~157 GiB | ~373 GiB | ~747 GiB |
-| Planned total including maps and OS | ~196 GiB | ~412 GiB | ~786 GiB |
+| Offline U.S. and Puerto Rico places | ✅ | ✅ | ✅ |
+| Planned total including maps, places, and OS | ~205 GiB | ~421 GiB | ~795 GiB |
 | Protected reserve | 24 GiB | 48 GiB | 80 GiB |
 
 ## 256 GB: essential and practical

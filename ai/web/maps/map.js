@@ -17,8 +17,9 @@ let routeGeneration = 0;
 
 const getLandmarks = async (args) => {
   const response = await fetch(`/api/landmarks?${new URLSearchParams(args)}`);
-  if (!response.ok) throw new Error('Landmark lookup is unavailable.');
-  return (await response.json()).places;
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || 'Place lookup is unavailable.');
+  return payload.places;
 };
 
 const selectLandmark = (place, target = targetPicker.value) => {
@@ -34,7 +35,8 @@ const selectLandmark = (place, target = targetPicker.value) => {
     map.flyTo({ center: coordinate, zoom: 15 });
   }
   const details = document.createElement('p');
-  details.textContent = `${place.name}, ${place.region}. Set as ${targetPicker.selectedOptions[0].text.toLowerCase()}.`;
+  const description = [place.region, place.category, place.status].filter(Boolean).join(' · ');
+  details.textContent = `${place.name} · ${description}. Set as ${targetPicker.selectedOptions[0].text.toLowerCase()}.`;
   const chat = document.createElement('a');
   const url = new URL(document.querySelector('.map-header .back').href);
   url.searchParams.set('landmark', place.id);
@@ -59,7 +61,8 @@ document.getElementById('landmark-form').addEventListener('submit', async (event
     const choices = places.map((place) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = `${place.name} · ${place.region}`;
+      button.textContent = [place.name, place.region, place.category, `${place.latitude.toFixed(4)}, ${place.longitude.toFixed(4)}`]
+        .filter(Boolean).join(' · ');
       button.addEventListener('click', () => selectLandmark(place));
       return button;
     });

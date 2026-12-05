@@ -7,7 +7,7 @@ the existing Axiom portal.
 ## Flash and connect
 
 1. Get the image and SHA-256 file from the
-   [v1.8.0-alpha.5 preview release](https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.5).
+   [v1.8.0-alpha.6 preview release](https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.6).
 2. In Raspberry Pi Imager, select Pi 5, choose **Use custom**, and select the
    `.img.xz` file. Flash a 1 TB microSD card and skip Imager OS customisation.
    Flashing erases the selected card.
@@ -38,6 +38,18 @@ Open **Ask AI** to ask a question and follow the citations to the original
 manuals or archive pages. The language model runs on the AI HAT+ 2. The Pi
 handles document indexing, retrieval, and route calculation.
 
+The included U.S. and Puerto Rico landmark catalog adds named points to
+**Library → Find an offline place**, **Ask AI**, and the route planner. Search
+for a name or use `name, city, state` to narrow the results. When chat finds
+several places with the same name, it shows the matches on the map so you can
+choose one. Map points retain the local catalog source and category.
+
+First boot downloads and verifies the shared catalog. It occupies about
+9.3 GiB at `/srv/prepper-library/landmarks/landmarks.sqlite`, with
+`coverage.json` and source notices beside the database. `AIFEOW_LANDMARKS` can
+point at a different local copy for chat and the planner. Curated named pins
+are available before the full database is installed.
+
 Open **Maps → Plan route** to choose a start, destination, and travel mode.
 For driving, select **Try to avoid highways** if you prefer local roads. The
 result reports highway use if a highway segment remains. Add a radius and
@@ -50,8 +62,8 @@ The same offline landmark directory is available in chat and the map. Try
 White House,” or “Avoid highways” after a driving route. The map can use a
 landmark as a start, destination, or incident location. Public landmark pins
 are approximate and may need a nearby access point or map tap. Use map taps
-or coordinates for places outside the directory. Coordinates are sourced from
-[Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing).
+or coordinates for places outside the directory.
+[See the catalog’s sources, coverage, and attribution.](../content/landmarks/README.md)
 
 Chat retrieves passages from indexed local manuals and searchable English
 Kiwix archives. For a follow-up question, it can reuse the topic from the

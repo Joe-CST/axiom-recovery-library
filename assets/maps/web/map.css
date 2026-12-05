@@ -182,6 +182,9 @@ dialog {
 dialog::backdrop { background: rgba(15, 22, 25, .72); }
 dialog h2 { margin-top: 0; font-family: Georgia, serif; }
 dialog button { width: 100%; }
+#places-form { grid-template-columns: 1fr; padding: 0; }
+#places-results { list-style: none; padding: 0; }
+#places-results button { margin-block: 3px; text-align: left; }
 
 @media (max-width: 620px) {
   :root { --header-height: 62px; }

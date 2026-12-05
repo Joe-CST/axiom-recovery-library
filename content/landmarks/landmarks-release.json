@@ -1,0 +1,37 @@
+{
+  "release": "landmarks-us-pr-2026-12-04",
+  "bytes": 10002759680,
+  "sha256": "e7d5582f05a5d3edb0fc1dbdfc3ebbad46ce60494e38498af3ba07ac0bbac083",
+  "parts": [
+    {
+      "name": "Axiom-US-PR-Landmarks-01.xz",
+      "size": 715802596,
+      "bytes": 2147483648,
+      "sha256": "c9ac928a2373197e9ec0a4aa62bbc7174de46477716cc8e6212de40dc49ef762"
+    },
+    {
+      "name": "Axiom-US-PR-Landmarks-02.xz",
+      "size": 766090848,
+      "bytes": 2147483648,
+      "sha256": "a3c0f0da11c4feb55910327e72921aa3524a7c25f93da5fe870b60e24a95503e"
+    },
+    {
+      "name": "Axiom-US-PR-Landmarks-03.xz",
+      "size": 764966152,
+      "bytes": 2147483648,
+      "sha256": "95136dc37eb76652f8b327bbe593e5688ccd336645d0972c2a7494b214ff3a0c"
+    },
+    {
+      "name": "Axiom-US-PR-Landmarks-04.xz",
+      "size": 772218492,
+      "bytes": 2147483648,
+      "sha256": "b07ea3fc42248b9474ba9cd75e82c63a86ffba787750703ce2831aa14c8b6b3a"
+    },
+    {
+      "name": "Axiom-US-PR-Landmarks-05.xz",
+      "size": 396909164,
+      "bytes": 1412825088,
+      "sha256": "bff7b007f6f0971bf227d333d8529364a47876c9a738cb27fc4fc0f06d7f2a16"
+    }
+  ]
+}

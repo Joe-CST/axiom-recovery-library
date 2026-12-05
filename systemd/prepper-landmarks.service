@@ -1,0 +1,17 @@
+[Unit]
+Description=Axiom offline place search
+After=local-fs.target
+
+[Service]
+ExecStart=/usr/local/sbin/prepper-landmarks-serve
+DynamicUser=yes
+Environment=PYTHONDONTWRITEBYTECODE=1
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=yes
+IPAddressDeny=any
+IPAddressAllow=localhost
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -4,9 +4,54 @@ import { layers, namedFlavor } from './vendor/basemaps.js';
 const archiveUrl = `${window.location.origin}/maps/data/north-america.pmtiles`;
 const message = document.getElementById('map-message');
 const about = document.getElementById('about-dialog');
+const placesDialog = document.getElementById('places-dialog');
+const placesResults = document.getElementById('places-results');
+let showPlace;
 
 document.getElementById('about-button').addEventListener('click', () => about.showModal());
 document.getElementById('close-about').addEventListener('click', () => about.close());
+document.getElementById('places-button').addEventListener('click', () => placesDialog.showModal());
+
+async function lookupPlace(args) {
+  const response = await fetch(`/api/landmarks?${new URLSearchParams(args)}`);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'Place lookup is unavailable.');
+  return result.places;
+}
+
+document.getElementById('places-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const query = document.getElementById('places-query').value.trim();
+  if (!query) return;
+  const button = event.currentTarget.querySelector('button');
+  button.disabled = true;
+  placesResults.textContent = 'Searching the local catalog…';
+  try {
+    const places = await lookupPlace({ q: query });
+    const results = places.map((place) => {
+      const item = document.createElement('li');
+      const control = document.createElement('button');
+      control.type = 'button';
+      control.textContent = [place.name, place.region, place.category].filter(Boolean).join(' · ');
+      control.addEventListener('click', () => {
+        if (!showPlace) {
+          placesResults.textContent = 'The local map is still loading.';
+          return;
+        }
+        showPlace(place);
+        placesDialog.close();
+      });
+      item.append(control);
+      return item;
+    });
+    if (results.length) placesResults.replaceChildren(...results);
+    else placesResults.textContent = 'No places match. Try adding the city or state.';
+  } catch (error) {
+    placesResults.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 
 const showUnavailable = (detail) => {
   message.innerHTML = `<strong>Offline map is not ready yet</strong><span>${detail}</span><span>Keep Ethernet and power connected while the map archive downloads.</span>`;
@@ -40,7 +85,28 @@ const startMap = () => {
 
   map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
   map.addControl(new maplibregl.ScaleControl({ maxWidth: 130, unit: 'imperial' }), 'bottom-right');
-  map.on('load', () => message.classList.add('hidden'));
+  map.on('load', async () => {
+    message.classList.add('hidden');
+    let marker;
+    showPlace = (place) => {
+      const location = [place.longitude, place.latitude];
+      marker?.remove();
+      marker = new maplibregl.Marker().setLngLat(location)
+        .setPopup(new maplibregl.Popup().setText(`${place.name} · ${place.region}`)).addTo(map);
+      marker.togglePopup();
+      map.flyTo({ center: location, zoom: 14, essential: true });
+    };
+    const id = new URLSearchParams(window.location.search).get('place');
+    if (id) {
+      try {
+        const [place] = await lookupPlace({ id });
+        if (place) showPlace(place);
+      } catch (error) {
+        placesResults.textContent = error.message;
+        placesDialog.showModal();
+      }
+    }
+  });
   map.on('error', (event) => {
     if (!map.loaded()) showUnavailable(event?.error?.message || 'The local map archive could not be opened.');
   });

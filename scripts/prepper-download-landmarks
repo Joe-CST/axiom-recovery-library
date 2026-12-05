@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Install the checksummed Axiom places snapshot on the Pi."""
+
+import fcntl
+from hashlib import file_digest, sha256
+import json
+import lzma
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+
+ASSETS = "https://github.com/Joe-CST/axiom-recovery-library/releases/download/"
+MANIFEST = Path("/opt/prepper-library/landmark-release")
+DATA = Path("/srv/prepper-library/landmarks")
+
+
+def matches(file, expected, size):
+    if not file.is_file() or file.stat().st_size != size:
+        return False
+    with file.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest() == expected
+
+
+def download(part, release, cache):
+    name = part["name"]
+    asset = cache / name
+    if matches(asset, part["sha256"], part["size"]):
+        return asset
+    subprocess.run([
+        "aria2c", "--continue=true", "--allow-overwrite=true", "--auto-file-renaming=false",
+        "--file-allocation=none", "--summary-interval=30", "--max-tries=5", "--retry-wait=10",
+        "--check-integrity=true", f"--checksum=sha-256={part['sha256']}",
+        "--dir", str(cache), "--out", name, f"{ASSETS}{release}/{name}",
+    ], check=True)
+    if not matches(asset, part["sha256"], part["size"]):
+        raise ValueError(f"Catalog download did not match its checksum: {name}")
+    return asset
+
+
+def receipt_for(database, receipt, metadata):
+    if receipt.is_file() and receipt.read_text().strip() == metadata["sha256"]:
+        return database.is_file() and database.stat().st_size == metadata["bytes"]
+    return matches(database, metadata["sha256"], metadata["bytes"])
+
+
+def install_catalog(metadata):
+    database = DATA / "landmarks.sqlite"
+    receipt = DATA / ".catalog-sha256"
+    cache = DATA / (".download-" + metadata["release"])
+    partial = DATA / ".landmarks.sqlite.tmp"
+    if not receipt_for(database, receipt, metadata):
+        cache.mkdir(mode=0o700, exist_ok=True)
+        partial.unlink(missing_ok=True)
+        reserve = int(os.environ.get("PREPPER_RESERVE_GIB", "24")) * 1024**3
+        remaining = sum(max(0, part["size"] - ((cache / part["name"]).stat().st_size
+                        if (cache / part["name"]).is_file() else 0)) for part in metadata["parts"])
+        if shutil.disk_usage(DATA).free < reserve + metadata["bytes"] + remaining:
+            raise OSError("Insufficient space for the offline place catalog and protected storage reserve")
+
+        assets = [download(part, metadata["release"], cache) for part in metadata["parts"]]
+        digest = sha256()
+        with partial.open("wb") as target:
+            for asset, part in zip(assets, metadata["parts"], strict=True):
+                written = 0
+                with lzma.open(asset, "rb") as source:
+                    while chunk := source.read(4 * 1024 * 1024):
+                        written += len(chunk)
+                        if written > part["bytes"]:
+                            raise ValueError(f"Catalog piece exceeds its expected length: {asset.name}")
+                        target.write(chunk)
+                        digest.update(chunk)
+                if written != part["bytes"]:
+                    raise ValueError(f"Catalog piece is shorter than expected: {asset.name}")
+            target.flush()
+            os.fsync(target.fileno())
+        if partial.stat().st_size != metadata["bytes"] or digest.hexdigest() != metadata["sha256"]:
+            raise ValueError("The reconstructed catalog did not match its published SHA-256")
+
+        copy_attribution()
+        partial.chmod(0o644)
+        partial.replace(database)
+    elif not (DATA / "coverage.json").is_file():
+        copy_attribution()
+
+    if not receipt.is_file() or receipt.read_text().strip() != metadata["sha256"]:
+        temporary = receipt.with_suffix(".tmp")
+        temporary.write_text(metadata["sha256"] + "\n", encoding="ascii")
+        temporary.replace(receipt)
+    if cache.is_dir():
+        for part in metadata["parts"]:
+            asset = cache / part["name"]
+            asset.unlink(missing_ok=True)
+            asset.with_suffix(asset.suffix + ".aria2").unlink(missing_ok=True)
+        cache.rmdir()
+    print("Offline place catalog ready", flush=True)
+
+
+def copy_attribution():
+    shutil.copyfile(MANIFEST / "coverage.json", DATA / "coverage.json")
+    shutil.copyfile(MANIFEST / "README.md", DATA / "README.md")
+    shutil.copytree(MANIFEST / "licenses", DATA / "licenses", dirs_exist_ok=True)
+
+
+def main():
+    DATA.mkdir(mode=0o755, exist_ok=True)
+    with (DATA / ".install.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        metadata = json.loads((MANIFEST / "landmarks-release.json").read_text(encoding="utf-8"))
+        install_catalog(metadata)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(f"Offline place catalog setup failed: {error}")

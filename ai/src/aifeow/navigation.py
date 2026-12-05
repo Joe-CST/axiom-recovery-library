@@ -2,7 +2,7 @@
 
 import re
 
-from .landmarks import BY_NAME, Landmark, normalize_name
+from .landmarks import Landmark, LandmarkCatalog
 
 
 COORDINATE_PAIR = re.compile(r"(?<![\w.])([+-]?\d{1,2}(?:\.\d+)?)\s*,\s*([+-]?\d{1,3}(?:\.\d+)?)(?![\w.])")
@@ -13,9 +13,10 @@ ROUTE_INTENT = re.compile(
     r"\b(?:how (?:do|can) (?:i|we) (?:get|go)|take me|get me) (?:from|to)\b", re.I
 )
 PLACE_INTENT = re.compile(
-    r"^\s*(?:(?:can|could) you\s+)?(?:where (?:is|are)|show(?: me)?|find|locate|pin)\s+",
+    r"^\s*(?:(?:can|could) you\s+)?(?:where (?:is|are)|show(?: me)?|find|locate|pin|(?:the )?coordinates (?:for|of))\s+",
     re.I,
 )
+PLACE_DETAIL = re.compile(r"^\s*(?:tell me about|what is)\s+", re.I)
 PREFERENCE = re.compile(r"\b(?:avoid(?:ing)?|without|no)\b", re.I)
 END_TAIL = re.compile(
     r"\s+(?:(?:and |but )?(?:avoid(?:ing)?|without|prefer)\b|by (?:car|bike|bicycle)\b|on foot\b|please\s*[?.!]*$)",
@@ -23,31 +24,32 @@ END_TAIL = re.compile(
 )
 
 
-def point(value: str) -> dict | None:
-    name = BY_NAME.get(normalize_name(value))
-    if name:
-        return name.point()
+def point(value: str, catalog: LandmarkCatalog | None = None) -> dict | None:
     match = COORDINATE_PAIR.fullmatch(value.strip().strip("()[]?.!"))
     if match:
         latitude, longitude = map(float, match.groups())
         if -90 <= latitude <= 90 and -180 <= longitude <= 180:
             return {"latitude": latitude, "longitude": longitude}
-    return None
+    place = (catalog or LandmarkCatalog()).resolve(value)
+    return place.point() if place else None
 
 
-def place_request(message: str) -> tuple[bool, Landmark | None]:
-    match = PLACE_INTENT.match(message)
+def place_request(message: str, catalog: LandmarkCatalog | None = None) -> tuple[bool, list[Landmark]]:
+    catalog = catalog or LandmarkCatalog()
+    match = PLACE_INTENT.match(message) or PLACE_DETAIL.match(message)
     if match:
         label = re.sub(r"\s+(?:on (?:the )?map|please)\s*[?.!]*$", "", message[match.end():], flags=re.I)
-        place = BY_NAME.get(normalize_name(label))
+        places = catalog.search(label, exact=True)
         # General questions such as "Find instructions for raising chickens"
         # belong to the library. An explicit map lookup gets a map response.
-        return bool(place or re.search(r"\b(?:on the map|locate|pin)\b", message, re.I)), place
-    place = BY_NAME.get(normalize_name(message))
-    return place is not None, place
+        explicit_map = re.search(r"\b(?:on the map|locate|pin|coordinates (?:for|of))\b", message, re.I)
+        return bool(places or explicit_map), places
+    # Bare landmark names are useful; full unrelated questions go to the library.
+    places = catalog.search(message, exact=True) if len(message.split()) <= 6 and "?" not in message else []
+    return bool(places), places
 
 
-def parse_route_request(message: str) -> dict | None:
+def parse_route_request(message: str, catalog: LandmarkCatalog | None = None) -> dict | None:
     if not ROUTE_INTENT.search(message):
         return None
     endpoints = re.search(r"\bfrom\s+(.+?)\s+to\s+(.+)", message, re.I)
@@ -59,7 +61,7 @@ def parse_route_request(message: str) -> dict | None:
         first, second = endpoints.groups()
         second = END_TAIL.split(second, maxsplit=1)[0]
         start, end = (second, first) if reversed_order else (first, second)
-        origin, destination = point(start), point(end)
+        origin, destination = point(start, catalog), point(end, catalog)
     else:
         pairs = [match.group() for match in COORDINATE_PAIR.finditer(message)]
         if len(pairs) != 2:

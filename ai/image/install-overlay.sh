@@ -18,7 +18,7 @@ if ! id aifeow >/dev/null 2>&1; then
   useradd --system --home-dir /var/lib/aifeow --shell /usr/sbin/nologin --user-group aifeow
 fi
 install -d -o aifeow -g aifeow -m 0755 /srv/aifeow/index /var/lib/aifeow /usr/share/hailo-ollama/models/blob
-install -d -m 0755 /srv/aifeow/valhalla /opt/aifeow /etc/aifeow /usr/share/prepper-portal/assistant /usr/share/prepper-portal/planner
+install -d -m 0755 /srv/aifeow/valhalla /srv/aifeow/landmarks /opt/aifeow /etc/aifeow /usr/share/prepper-portal/assistant /usr/share/prepper-portal/planner
 cp -a "$ai/src" /opt/aifeow/
 install -m 0644 "$ai/web/index.html" "$ai/web/style.css" "$ai/web/app.js" /usr/share/prepper-portal/assistant/
 install -m 0644 "$ai/web/maps/index.html" "$ai/web/maps/map.css" "$ai/web/maps/map.js" /usr/share/prepper-portal/planner/

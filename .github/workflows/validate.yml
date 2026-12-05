@@ -35,6 +35,8 @@ jobs:
           python -m py_compile \
             scripts/prepper-download-kiwix \
             scripts/prepper-download-documents \
+            scripts/prepper-download-landmarks \
+            scripts/prepper-landmarks-serve \
             scripts/prepper-build-catalog \
             tools/*.py
       - name: Run regression tests

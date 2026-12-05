@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0-alpha.6
+
+- Added the full U.S. and Puerto Rico offline place catalog to AI chat and the route planner. Named places provide local citations and map pins.
+
+## 1.7.3
+
+- Added 21,863,009 named coordinates to the library and map in all three standard images. First boot downloads and verifies one shared catalog that works offline after setup.
+
 ## 1.8.0-alpha.5
 
 - Install Debian's Docker command-line package and check the Docker engine during AI setup.
