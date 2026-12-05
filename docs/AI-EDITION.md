@@ -7,7 +7,7 @@ the existing Axiom portal.
 ## Flash and connect
 
 1. Get the image and SHA-256 file from the
-   [v1.8.0-alpha.3 preview release](https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.3).
+   [v1.8.0-alpha.5 preview release](https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.5).
 2. In Raspberry Pi Imager, select Pi 5, choose **Use custom**, and select the
    `.img.xz` file. Flash a 1 TB microSD card and skip Imager OS customisation.
    Flashing erases the selected card.

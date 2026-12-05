@@ -17,7 +17,14 @@ if [[ ! -e graph-ready ]]; then
     pbf="${source##*/}"
     inputs+=("/data/$pbf")
     source_url="https://download.geofabrik.de/$source"
-    curl --fail --silent --show-error --retry 3 "$source_url.md5" -o "$pbf.md5"
+    curl --fail --location --silent --show-error --retry 3 "$source_url.md5" -o "$pbf.md5.tmp"
+    read -r expected_hash checksum_file <"$pbf.md5.tmp"
+    if [[ ! "$expected_hash" =~ ^[[:xdigit:]]{32}$ || "$checksum_file" != "$pbf" ]]; then
+      printf 'Geofabrik returned an invalid checksum for %s.\n' "$pbf" >&2
+      exit 1
+    fi
+    printf '%s  %s\n' "$expected_hash" "$pbf" >"$pbf.md5.tmp"
+    mv -f "$pbf.md5.tmp" "$pbf.md5"
     if ! md5sum --status -c "$pbf.md5"; then
       if [[ -f "$pbf" && ! -f "$pbf.aria2" ]]; then mv -f "$pbf" "$pbf.failed"; fi
       aria2c --continue=true --auto-file-renaming=false --allow-overwrite=true \

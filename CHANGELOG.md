@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.0-alpha.5
+
+- Install Debian's Docker command-line package and check the Docker engine during AI setup.
+- Follow Geofabrik checksum redirects and validate the checksum record before downloading road data.
+
 ## 1.8.0-alpha.4
 
 - Fixed a first-boot error when Hailo reports a successful model download and then closes the HTTP transfer early. The installer confirms the model is listed and generates a test reply on the HAT before marking setup complete.

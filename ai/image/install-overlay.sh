@@ -6,7 +6,7 @@ source "$ai/image/appliance.env"
 export DEBIAN_FRONTEND=noninteractive
 # The image ships the Axiom base installer and its shared APT helper.
 source "$ai/../scripts/prepper-apt.sh"
-prepper_apt_install docker.io poppler-utils dkms hailo-h10-all \
+prepper_apt_install docker.io docker-cli poppler-utils dkms hailo-h10-all \
   "$ai/vendor/hailo_gen_ai_model_zoo_5.1.1_arm64.deb"
 ldd /usr/bin/hailo-ollama | tee /var/log/prepper-library/hailo-libraries.log
 if grep -q 'not found' /var/log/prepper-library/hailo-libraries.log; then
@@ -55,5 +55,6 @@ install -m 0755 "$ai/image/model-setup.sh" /usr/local/sbin/aifeow-model-setup
 install -m 0755 "$ai/image/build-routing.sh" /usr/local/sbin/aifeow-build-routing
 systemctl daemon-reload
 systemctl enable --now docker.service aifeow.service aifeow-index.timer
+docker version --format 'Routing Docker engine {{.Server.Version}}'
 systemctl enable aifeow-hailo.service aifeow-valhalla.service aifeow-model-setup.service
 systemctl start --no-block aifeow-index.service

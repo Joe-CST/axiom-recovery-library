@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Standard release" src="https://img.shields.io/badge/standard-v1.7.2-08bddd">
-  <a href="https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.4"><img alt="AI edition preview" src="https://img.shields.io/badge/AI%20edition-v1.8.0--alpha.4-6d5bd0"></a>
+  <a href="https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.5"><img alt="AI edition preview" src="https://img.shields.io/badge/AI%20edition-v1.8.0--alpha.5-6d5bd0"></a>
   <img alt="Raspberry Pi" src="https://img.shields.io/badge/Raspberry%20Pi-3B%2FB%2B%20%7C%204B%20%7C%205B-c51a4a">
   <img alt="Works offline" src="https://img.shields.io/badge/works-offline-1f9d72">
   <img alt="Phone friendly" src="https://img.shields.io/badge/phone-friendly-6d5bd0">
@@ -47,7 +47,7 @@ or coordinates. Try asking “Walk from the Lincoln Memorial to the White House.
 It can try to avoid highways and route around exclusion areas you enter. It
 uses stored road data and has no live hazard information or road closures.
 
-**[Download the 1 TB AI preview](https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.4)**
+**[Download the 1 TB AI preview](https://github.com/Joe-CST/axiom-recovery-library/releases/tag/v1.8.0-alpha.5)**
 · [AI Edition setup guide](docs/AI-EDITION.md)
 
 ## One box, two jobs: travel router and offline library
@@ -76,7 +76,7 @@ the 512 GB or 1 TB edition on a 256 GB card.
 | **256 GB** | Lowest-cost complete setup | [OpenStreetMap](https://www.openstreetmap.org/) maps, 54 manuals, illustrated [Wikipedia](https://www.wikipedia.org/), medical, agriculture, repair, power, engineering, and practical collections | **[Download 256 GB image](https://github.com/Joe-CST/axiom-recovery-library/releases/download/v1.7.2/Costa-Axiom-Pi3-Pi4-Pi5-256GB-v1.7.2.img.xz)** |
 | **512 GB** | Best balance of cost and depth | Everything in 256 GB, plus [Wiktionary](https://www.wiktionary.org/), [Wikiversity](https://www.wikiversity.org/), and the historical [Survivor Library](https://www.survivorlibrary.com/) | **[Download 512 GB image](https://github.com/Joe-CST/axiom-recovery-library/releases/download/v1.7.2/Costa-Axiom-Pi3-Pi4-Pi5-512GB-v1.7.2.img.xz)** |
 | **1 TB** | Maximum offline library | Everything in 512 GB, plus [Khan Academy](https://www.khanacademy.org/) and [Project Gutenberg](https://www.gutenberg.org/) | **[Download 1 TB image](https://github.com/Joe-CST/axiom-recovery-library/releases/download/v1.7.2/Costa-Axiom-Pi3-Pi4-Pi5-1TB-v1.7.2.img.xz)** |
-| **1 TB AI preview** | Pi 5 + AI HAT+ 2 | Axiom library and maps, cited local AI chat, offline landmark search, and route planning. Optional archives depend on available space. | **[Download AI Edition](https://github.com/Joe-CST/axiom-recovery-library/releases/download/v1.8.0-alpha.4/Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.4.img.xz)** |
+| **1 TB AI preview** | Pi 5 + AI HAT+ 2 | Axiom library and maps, cited local AI chat, offline landmark search, and route planning. Optional archives depend on available space. | **[Download AI Edition](https://github.com/Joe-CST/axiom-recovery-library/releases/download/v1.8.0-alpha.5/Costa-Axiom-AI-Pi5-1TB-v1.8.0-alpha.5.img.xz)** |
 
 The image download is about 579 MiB. It is a compact installer. On first boot,
 the Pi downloads and verifies the selected library. That first setup can take
@@ -250,11 +250,11 @@ fixes in all three standard images. The boot partitions, embedded installers,
 and compressed images were verified on a workstation. Test one complete first
 boot on your hardware before preparing multiple cards.
 
-The **v1.8.0-alpha.4 AI Edition** is a hardware-test preview. A physical Pi 5
-booted the preceding alpha.3 image, started the library downloads, and generated
-a reply on the AI HAT+ 2. Alpha.4 fixes a model-download verification error observed
-during that test. Full library setup and the North America road graph still need
-end-to-end hardware validation.
+The **v1.8.0-alpha.5 AI Edition** is a hardware-test preview. A physical Pi 5
+booted the alpha.3 image, downloaded the essential library, and answered a
+question on the AI HAT+ 2 with local sources. Alpha.5 includes the routing setup
+fixes tested on that Pi. The complete first boot and North America route
+planner still need end-to-end hardware validation.
 
 ## About the creator
 
